@@ -1379,8 +1379,7 @@ Straight-through cables are typically used to connect different types of devices
 
 In this configuration, computers and routers utilize wires 1 and 2 to transmit data, while they use wires 3 and 6 to receive data. Conversely, hubs and switches use wires 1 and 2 for receiving data and wires 3 and 6 for sending data. Therefore, to connect two computers directly, a crossover cable is necessary.
 
-![Straight-through cable](https://via.placeholder.com/150)  
-*Image representing a straight-through cable.*
+![image](https://github.com/user-attachments/assets/b43a5f93-5610-4a0f-a50e-b12f01d2c662)
 
 #### 2. Crossover Cable
 A crossover cable has swapped wire pairs, meaning that different pins are interconnected. For example, pin 1 on one end connects to pin 3 on the other end, and pin 2 connects to pin 6.
@@ -1388,8 +1387,7 @@ A crossover cable has swapped wire pairs, meaning that different pins are interc
 **Uses**:  
 Crossover cables are essential when connecting devices that use the same wires to send and receive data. For instance, when connecting two computers directly, using a straight-through cable would cause issues because both computers would send data on wires 1 and 2. Since both computers expect to receive data on wires 3 and 6, this configuration would lead to communication failures. Thus, a crossover cable is required for these connections.
 
-![Crossover cable](https://via.placeholder.com/150)  
-*Image representing a crossover cable.*
+![image](https://github.com/user-attachments/assets/ca73296a-b7f9-45e3-9496-2a7eba17104c)
 
 ### Note
 Many modern devices feature **Auto MDI-X** capability, allowing them to automatically detect and configure the appropriate cable connection type. This functionality eliminates the necessity for specific cable types between certain devices. Additionally, Gigabit Ethernet and faster standards utilize all four wire pairs to transfer data in both directions simultaneously, enhancing performance and efficiency.
@@ -1446,14 +1444,12 @@ Implementing PoE in a LAN network requires careful planning and design. Key cons
 1. **Endspan**:
    - This refers to PoE switches, sometimes called "endpoints." The Ethernet ports on these switches supply both power and data to PoE-capable devices (PDs).
 
-   ![Endspan PoE](https://via.placeholder.com/150)  
-   *Image representing endspan PoE implementation.*
+![image](https://github.com/user-attachments/assets/82ef102a-8647-4543-a12a-0de486125d5c)
 
 2. **Midspan**:
    - If an existing non-PoE switch needs to power a PoE device, a midspan PoE device, often called a **PoE injector**, is placed between the non-PoE switch and the PD. The PoE injector connects to the non-PoE switch and supplies power to the PD.
 
-   ![Midspan PoE](https://via.placeholder.com/150)  
-   *Image representing midspan PoE implementation.*
+![image](https://github.com/user-attachments/assets/9bc2e922-5ead-4c3b-b3ca-de0b770e106c)
 
 By leveraging PoE technology, organizations can simplify their network infrastructure while providing power to devices located in challenging installation scenarios.
 
@@ -1466,22 +1462,19 @@ In modern Local Area Networks (LANs), several key devices are commonly used to f
 #### Hubs
 A hub functions as a central connection point for all devices in a network. It operates at OSI Layer 1 and lacks the ability to understand Ethernet frames or addresses. When a hub receives a signal from one of its ports, it simply broadcasts that signal to all other ports, effectively sharing the data with all connected devices. 
 
-![Hub](https://via.placeholder.com/150)  
-*Example of a 4-port Ethernet hub (source: Wikipedia).*
+![image](https://github.com/user-attachments/assets/7341e0f8-7110-47ae-8812-4e49cfb6cf47)
 
 Today, hubs are largely considered obsolete and have been replaced by more efficient devices like switches.
 
 #### Switches
 A switch is similar to a hub but offers significant advantages. Operating at OSI Layer 2, a switch can inspect incoming traffic and make intelligent forwarding decisions based on MAC addresses. Each port on a switch acts as its own collision domain, enabling full-duplex communication, which allows simultaneous sending and receiving of data.
 
-![Cisco Switch](https://via.placeholder.com/150)  
-*Example of a Cisco switch (photo credit: Wikipedia).*
+![image](https://github.com/user-attachments/assets/7266e1b7-72c2-48f4-9293-bc05918f6c01)
 
 #### Routers
 A router is responsible for routing packets between different networks. It typically operates at OSI Layer 3 and plays a crucial role in dividing broadcast domains. Routers also have the capability to filter traffic, manage IP addresses, and connect multiple networks, including the Internet and local networks.
 
-![Home Router](https://via.placeholder.com/150)  
-*Example of a typical home router.*
+![image](https://github.com/user-attachments/assets/72a823b7-d969-4ac5-847a-73ac1efb2809)
 
 ### Summary
 In the sections that follow, we will explore each of these network devices in greater detail, examining their functions, features, and roles within a LAN. Understanding these devices is essential for anyone working with or studying networking technologies.
@@ -1492,14 +1485,12 @@ In the sections that follow, we will explore each of these network devices in gr
 
 A network hub acts as a central connection point for all devices within a local area network (LAN). Operating at OSI Layer 1, it has no capability to understand Ethernet frames or addresses. Instead, a hub simply receives signals from one port and broadcasts them to all other ports.
 
-![Network Hub](https://via.placeholder.com/150)  
-*Example of a 4-port Ethernet hub (image source: Wikipedia).*
+![image](https://github.com/user-attachments/assets/07ca125a-b82e-498b-a23f-bc0eb580beda)
 
 #### How Hubs Work
 When a hub receives a signal, it transmits that electrical signal out of all its other ports, except the port from which the signal originated. This means that all connected devices receive the data, but it leads to a significant amount of unnecessary network traffic, as shown in the example below:
 
-![How Hubs Work](https://via.placeholder.com/150)  
-*Illustration of how a hub broadcasts signals.*
+![image](https://github.com/user-attachments/assets/ee8bf991-b224-4702-9927-d3857a3dbd8b)
 
 While all nodes on the network will eventually get the data, the lack of traffic management results in inefficiency. Hubs are now considered obsolete, with switches being the preferred choice in modern LAN environments.
 
@@ -1520,8 +1511,7 @@ Hubs are also referred to as multiport repeaters because their primary function 
 
 A switch serves as a pivotal device for connecting multiple hosts within a local area network (LAN), offering numerous advantages over hubs and bridges. Operating at OSI Layer 2, a switch can inspect incoming traffic and make informed forwarding decisions.
 
-![Cisco Switch](https://via.placeholder.com/150)  
-*Example of a Cisco switch (photo credit: Wikipedia).*
+![image](https://github.com/user-attachments/assets/c0934b1b-53b7-428d-a986-485ec9a38bb2)
 
 #### How a Switch Works
 A switch manages data flow by examining the destination MAC address of each incoming frame and forwarding it exclusively to the intended host. Each port on a switch is its own collision domain, allowing for full-duplex communication, where data can be sent and received simultaneously.
@@ -1531,8 +1521,7 @@ To efficiently route data, switches maintain a dynamic table known as the **MAC 
 #### Example of Switch Operation
 Consider the following scenario to illustrate how a switch operates:
 
-![Network Switch Example](https://via.placeholder.com/150)  
-*Illustration of how a switch forwards packets.*
+![image](https://github.com/user-attachments/assets/9d83d291-b4a7-448d-be89-def84e5f9899)
 
 In this example, **Host A** wishes to communicate with **Host C**. Host A sends a packet addressed to Host C's MAC address. When this packet arrives at the switch, it inspects the destination MAC address and checks it against its MAC address table.
 
@@ -1541,3 +1530,274 @@ In this example, **Host A** wishes to communicate with **Host C**. Host A sends 
 - **If the MAC address is not found:** The switch will typically broadcast the frame to all ports, similar to how a hub operates, until it learns the MAC address's location.
 
 This targeted forwarding method significantly reduces unnecessary network traffic and enhances overall network efficiency compared to hubs.
+
+# CSMA/CD Explained
+
+### CSMA/CD Explained
+
+**Carrier Sense Multiple Access with Collision Detection (CSMA/CD)** is a network protocol that governs how devices on a shared network segment, like those connected to a hub, decide when to send packets and how to handle collisions when they occur. 
+
+#### How CSMA/CD Works
+1. **Carrier Sensing**: Before a device sends a packet, it "senses" the network medium (the wire) to determine if it is free. If the medium is clear, the device proceeds to send its data.
+
+2. **Sending Data**: If multiple devices sense that the medium is clear and attempt to send data simultaneously, a **collision** occurs. This is a significant issue in network environments that rely on shared bandwidth, such as those using hubs.
+
+3. **Collision Detection**: When a device detects a collision (typically by noticing a drop in voltage on the medium), it stops transmitting immediately. Each device that was sending data will then wait for a random amount of time before attempting to resend its packets. This random delay helps to reduce the likelihood of repeated collisions.
+
+#### Example of CSMA/CD Operation
+Consider a simple hub network topology with Hosts A, B, C, and D:
+
+![image](https://github.com/user-attachments/assets/2af2556d-5840-4c65-ba76-a1e6541770aa)
+
+- **Host A** wants to communicate with **Host B** and senses the wire, determining it is clear. It sends its packets.
+- At the same time, **Host C** also senses the wire is clear and sends packets to **Host D**. This simultaneous transmission results in a collision.
+
+Both sending devices (Host A and Host C) detect the collision and stop transmitting. They then wait for a random period before attempting to resend their packets.
+
+#### Note on Modern Networking
+Due to the widespread use of **switches** in contemporary networks, CSMA/CD is largely obsolete. Switches typically operate in **full-duplex mode**, allowing simultaneous sending and receiving of packets without the risk of collisions. Each port on a switch is its own collision domain, effectively eliminating the conditions that necessitate CSMA/CD.
+
+# Collision and Broadcast Domains Explained
+
+### Collision Domain
+
+A **collision domain** refers to a network segment where packet collisions can occur when two or more devices attempt to send packets simultaneously. When a collision happens, the affected devices must retransmit their packets, which can lead to reduced network efficiency.
+
+#### Key Characteristics:
+- **Shared Medium**: In a shared network segment, like those connected to a hub, all devices share the same collision domain. If two devices send data at the same time, their packets collide.
+- **Hubs vs. Switches**: In a hub environment, all ports are part of the same collision domain, leading to potential collisions. Conversely, switches and bridges create separate collision domains for each port, significantly reducing the chance of collisions.
+
+#### Example of Collision Domains
+
+![image](https://github.com/user-attachments/assets/c2661935-d200-4664-a5cc-a6ca6f2ddcb5)
+
+In the example above, there are 6 separate collision domains. Each of the ports connected to switches or bridges is a separate collision domain, while ports connected to a hub share the same domain.
+
+### Broadcast Domain
+
+A **broadcast domain** is the network segment in which broadcast packets can be transmitted and received. This domain includes all devices that can communicate with each other via broadcast at the data link layer (Layer 2 of the OSI model).
+
+#### Key Characteristics:
+- **Broadcast Communication**: All devices within a broadcast domain receive broadcast packets sent by any device within that domain.
+- **Hubs and Switches**: All ports on a hub or switch belong to the same broadcast domain by default.
+- **Routers**: Routers separate broadcast domains, meaning they do not forward broadcast packets from one domain to another.
+
+#### Example of Broadcast Domains
+
+![image](https://github.com/user-attachments/assets/a54dd359-10ae-4364-8541-ef09991cc876)
+
+In the example above, there are three distinct broadcast domains. All ports on a hub or switch are in the same broadcast domain, while all ports on a router belong to separate broadcast domains, preventing broadcasts from crossing between them.
+
+# How Switches Work
+
+### Media Access Control (MAC) Address
+
+Each network interface card (NIC) has a unique identifier called a **Media Access Control (MAC) address**. This address is essential for communication between devices within the same Local Area Network (LAN) segment. Devices must know each other's MAC addresses to send data packets successfully.
+
+### Role of Switches with MAC Addresses
+
+Switches utilize MAC addresses to make forwarding or filtering decisions when data frames are received. Here’s how it works:
+
+1. **Address Learning**: Switches learn the MAC addresses of devices by examining the source MAC address in each received frame.
+2. **Forward/Filter Decisions**: Based on the destination MAC address in the frame, switches decide whether to forward the frame to the appropriate port or filter it.
+3. **Loop Avoidance**: Switches use the **Spanning Tree Protocol (STP)** to prevent network loops, ensuring that redundancy is maintained without creating circular paths.
+
+![image](https://github.com/user-attachments/assets/2d8c0ce4-bc8d-42e9-990e-a496c5befe06)
+
+
+### Example of How a Switch Works
+
+Consider a scenario where **Host A** wants to communicate with **Host B** for the first time:
+
+1. **ARP Process**: Host A knows Host B’s IP address but not its MAC address. It sends an **Address Resolution Protocol (ARP)** request to discover Host B’s MAC address. The switch receives this ARP request and forwards it out of all ports except the one connected to Host A.
+   
+2. **Response**: Host B receives the ARP request and responds with its MAC address. This response also allows Host B to learn Host A’s MAC address, as Host A's MAC was included in the ARP request.
+
+3. **MAC Address Table Update**: The switch updates its MAC address table:
+   - It associates Host A’s MAC address with the port connected to Host A.
+   - It associates Host B’s MAC address with the port connected to Host B.
+
+4. **Forwarding the Frame**: When Host A sends a packet to Host B, the switch checks its MAC address table. It finds Host B's MAC address and forwards the packet only to the port connected to Host B (Fa0/2). Other devices on the network do not receive this frame, thus optimizing network efficiency.
+
+![image](https://github.com/user-attachments/assets/b5fffdb4-4ede-453b-ba59-3060b44dfe2b)
+
+### MAC Address Table
+
+The MAC address table stored in the switch is volatile, meaning it is lost upon rebooting. By default, MAC addresses remain in the table for **5 minutes**, allowing for quicker communication without needing to repeat the ARP process.
+
+To display the MAC address table on a switch, you can use the following command:
+
+```bash
+Switch# show mac-address-table
+          Mac Address Table
+-------------------------------------------
+
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+
+   1    0003.e489.513e    DYNAMIC     Fa0/2
+   1    00e0.8f13.6970    DYNAMIC     Fa0/1
+```
+
+### Explanation of the Output
+
+- **Vlan**: The VLAN ID to which the MAC addresses belong (all ports in the example belong to VLAN 1).
+- **Mac Address**: The MAC address of the device.
+- **Type**: Indicates whether the MAC address was learned dynamically (DYNAMIC) or statically configured (STATIC).
+- **Ports**: The port on the switch where the MAC address was learned.
+
+This MAC address table allows switches to efficiently route traffic within the network, ensuring that frames reach their intended destinations without unnecessary overhead.
+
+### Summary
+
+- **Collision Domain**: Area where packet collisions can occur due to simultaneous transmissions; hubs create a single collision domain for all ports.
+
+- **Broadcast Domain**: Area where broadcast packets are sent and received; hubs and switches share the same broadcast domain, while routers separate them.
+
+# Layer 2 Switching
+
+### Layer 2 Switching
+
+Layer 2 switching, also known as Data Link layer switching, is the process of using devices' **MAC addresses** to determine where to forward frames. **Switches** and **bridges** are the primary devices used for Layer 2 switching. They effectively break up one large collision domain into multiple smaller ones, reducing the chances of packet collisions.
+
+In a typical Local Area Network (LAN), all hosts are connected to one central device. Historically, this device was often a **hub**. However, hubs have many disadvantages, including:
+- Lack of awareness of traffic passing through them
+- Creation of one large collision domain
+
+To address some of these issues, **bridges** were developed. While bridges improved upon hubs by creating multiple collision domains, they had a limited number of ports. The introduction of **switches** revolutionized LAN connectivity, as they:
+- Have more ports than bridges
+- Can inspect incoming traffic and make forwarding decisions
+- Ensure that each port on a switch represents a separate collision domain, minimizing packet collisions.
+
+Layer 2 switches are generally faster than routers because they do not spend time examining Network layer header information. Instead, they focus on the frame's hardware addresses to determine actions: whether to forward, flood, or drop the frame. The major advantages of Layer 2 switching include:
+
+- Fast hardware-based bridging (using **ASICs** chips)
+- Wire speed performance
+- Low latency
+- Cost-effectiveness
+
+![image](https://github.com/user-attachments/assets/5963f39d-70a3-4dec-9623-29e1c2dd432b)
+---
+
+### Differences Between Hubs and Switches
+
+To grasp the concept of frame switching based on hardware addresses, it's essential to compare switches with hubs.
+
+Consider a LAN where all hosts are connected to a hub:
+
+![image](https://github.com/user-attachments/assets/e5d39739-e154-4d76-b294-587ac6300d55)
+
+As noted earlier, hubs create a single collision domain, increasing the likelihood of packet collisions. The hub depicted above simply repeats the signal it receives to all other ports, except for the one from which the signal was sent, resulting in no frame filtering. For instance, if 20 hosts are connected to a hub, a packet is sent to all 19 hosts instead of just one. This can also lead to security vulnerabilities, as an attacker can capture all traffic on the network.
+
+![image](https://github.com/user-attachments/assets/f3ba2ab3-05d0-4e4a-9d8a-27b9d9949984)
+
+Now, consider how switches operate within the same topology, replacing the hub:
+
+![image](https://github.com/user-attachments/assets/8b8f5632-1e28-4237-a479-a6333e1f4d7f)
+
+Switches significantly increase the number of collision domains. Each port functions as its own collision domain, which greatly reduces the chances of collisions occurring. A switch learns which device is connected to which port and forwards frames based on the destination MAC address included in the frame. This capability not only decreases network traffic but also enhances security within the LAN.
+
+# Network Routers Explained
+
+### Network Router Explained
+
+A **router** is a crucial network device responsible for routing packets between different networks. Typically, a router connects to two or more distinct networks. When a packet arrives at a router port, the router examines the address information within the packet to determine which port to forward it to. For instance, a router facilitates internet access by linking your Local Area Network (LAN) to the broader Internet.
+
+**Note:** A router operates primarily at the **OSI Layer 3** level, as its forwarding decisions are based on Layer 3 information, specifically the destination **IP address**. Routers are instrumental in dividing broadcast domains, enabling full-duplex communication, and providing traffic filtering capabilities.
+
+![image](https://github.com/user-attachments/assets/7da3b9f5-2211-4c07-a32c-73e43788e1e0)
+---
+
+If two hosts located on different networks need to communicate, they require a router to facilitate data exchange. Consider the following example:
+
+![image](https://github.com/user-attachments/assets/84c74645-b7dc-462d-bb6f-2ebe55dd7038)
+
+In this scenario, we have three hosts connected to a router, with each computer belonging to a separate network. For instance, if **Host A** wants to send data to **Host B**, it packages the data into a packet containing **Host B’s IP address** (e.g., **10.0.0.20**) and sends it to the router. 
+
+Upon receiving the packet, the router examines the packet's destination IP address and consults its **routing table** to find a match. Once a match is found, the router forwards the packet out through the interface linked to the **10.0.0.0/24** network. As a result, only **Host B** receives and processes the packet, while **Host C** remains unaware of the communication that took place.
+
+# What is a Layer 3 Switch and How Does it Work?
+
+### Layer 3 Switch Explained
+
+A **Layer 3 switch** is a sophisticated network device that combines the functionality of both a router and a switch within a single chassis. It facilitates communication among devices on the same subnet or virtual LAN (VLAN) at high speeds, akin to a traditional Layer 2 switch. However, it also incorporates the IP routing intelligence typically found in routers.
+
+This type of switch can inspect incoming packets at the network layer, support various routing protocols, and make routing decisions based on source and destination **IP addresses**. Because of its dual capabilities, a Layer 3 switch is often referred to as a **Multilayer Switch**. It's essential to note that Layer 3 switches do not feature **WAN ports**, which should be taken into account during network design.
+
+![image](https://github.com/user-attachments/assets/ca59b93d-ac55-4f0c-937f-0f605f07de0c)
+---
+
+### How Do Layer 3 Switches Function in the Network?
+
+A **Layer 2 switch** dynamically routes traffic between its physical interfaces based on the **MAC addresses** of connected devices. In contrast, Layer 3 switches utilize this feature to manage traffic within a **LAN**. While Layer 2 switches work well in low to medium traffic conditions within their VLANs, they may encounter limitations when traffic volume increases.
+
+Layer 3 switches were designed to address these limitations by integrating routing capabilities into the same hardware chassis. The main difference lies in their hardware; Layer 3 switches combine traditional switch functions with routing capabilities, replacing software logic in routers with integrated circuit hardware to enhance performance.
+
+Layer 3 switches operate on both **Layer 2** and **Layer 3** of the OSI model. Their Layer 3 switching functionality can be classified into two forms:
+
+1. **Cut-through Switches**: These switches examine only the first packet in a series to determine its Layer 3 destination IP address and then forward the remaining packets using the MAC address. This method allows for higher data throughput rates.
+
+2. **Packet-by-Packet Layer 3 (PPL3) Switches**: These switches inspect every packet to ascertain its Layer 3 destination IP address. A PPL3 switch functions similarly to a high-speed router, with its routing capabilities embedded in hardware rather than relying on software. In addition to forwarding packets, PPL3 switches perform functions typical of routers, such as:
+   - Verifying packet integrity using checksums
+   - Updating the packet's **Time to Live (TTL)** information after each hop
+   - Processing any optional data in the packet's header
+
+In addition to executing Layer 3 switching and routing functions, these switches also carry out Layer 2 functions, such as bridging, at each switch interface. Switching interfaces can be grouped in various ways to allocate bandwidth and contain broadcasts, making Layer 3 switches a powerful and scalable technology for constructing high-speed Ethernet backbone networks.
+
+---
+
+### Benefits of Layer 3 Switches
+
+Layer 3 switches offer several advantages for network management and performance:
+
+- **Better fault isolation and traffic segregation**
+- **Simplified security management**
+- **Reduced broadcast traffic volume**
+- **Easier VLAN configuration**
+- **Support for Inter-VLAN routing**
+- **Separate routing tables**
+- **Reduced troubleshooting effort and time**
+- **Flow accounting and high-speed scalability**
+- **Lower network latency** 
+
+These benefits contribute to more efficient network operation and management, making Layer 3 switches an invaluable component in modern network infrastructures.
+
+# What is Domain Name System (DNS) and How Does it Work?
+
+### Understanding DNS: Domain Name System
+
+Computers communicate using **IP addresses** (either **IPv4** or **IPv6**), but accessing web servers via user-friendly **hostnames** like `www.google.com` is far more convenient than remembering numerical IP addresses. Thanks to the **Domain Name System (DNS)**, we can access websites using easy-to-remember names.
+
+Imagine the challenge of typing numerical IP addresses, such as `142.250.181.46` (the public IP address for Google’s web server), instead of simply entering `www.google.com` into a browser. DNS streamlines this process, making web access simpler and more user-friendly.
+
+---
+
+### What is a Domain Name System (DNS)?
+
+**DNS** is a decentralized and hierarchical naming system used to identify computers and resources connected to the Internet or a **Local Area Network (LAN)**. It translates (or resolves) IP addresses into hostnames that can be easily recognized and remembered by users. The primary function of DNS is to resolve hostnames into their corresponding IP addresses, allowing for easier navigation on the internet.
+
+For instance, it’s much simpler to remember a URL or a domain name (like `www.google.com`) than an IP address.
+
+Before DNS was widely adopted, computers used a **hosts file**, which maps hostnames to specific IP addresses. When a computer wants to access a website, it first checks the hosts file. If the desired hostname or IP address isn’t listed in the file, the computer won’t be able to connect to the website.
+
+However, maintaining and frequently updating a hosts file is inefficient due to the rapid growth of the internet. To address this issue, **DNS servers** (or **Name Servers**) were created. These servers act as the root servers for their respective domains and store all DNS records for specific domains, including **Top-Level Domains (TLDs)** like `.net`, `.com`, or `.org`. 
+
+A **Fully Qualified Domain Name (FQDN)** includes the hostname, domain name, and TLD. For example, in `www.google.com`, "www" is the hostname, "google" is the domain name, and ".com" is the TLD.
+
+![image](https://github.com/user-attachments/assets/4c270aed-8863-4e2b-acbe-d0e296a8d124)
+
+---
+
+### Domain Name System Operation
+
+When a computer tries to access a website using a hostname like `www.google.com`, it sends a **DNS query** (or **DNS lookup**) to a DNS server to request the website's IP address. The DNS server then responds with the corresponding IP address (e.g., `142.250.181.46`). With the IP address, the computer establishes a connection to the web server hosting the website.
+
+![image](https://github.com/user-attachments/assets/8d1df9f0-cc6b-4aab-bd49-81723425a380)
+---
+
+What happens if the DNS server doesn't have the record for a specific hostname? In such cases, the DNS server communicates with other DNS servers across the Internet to obtain the necessary information and returns the correct IP address to the requester. DNS requests typically use **UDP** on port **53** but can switch to **TCP** if necessary.
+
+---
+
+### NOTE
+- A **hostname** refers to a network label used to access a specific address, while a **domain name** indicates the website the user is trying to reach.

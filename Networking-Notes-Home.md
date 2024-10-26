@@ -17,12 +17,12 @@ We'll talk more about hubs and switches in just a moment. For now, remember that
 
 Listed below are the most common types of computer networks:
 
-** * Local Area Network (LAN)** - LANs are commonly used in small- to medium-sized companies, households, buildings, etc., with limited space.
+* **Local Area Network (LAN)** - LANs are commonly used in small- to medium-sized companies, households, buildings, etc., with limited space.
 
-** * Personal Area Network (PAN)** - PAN covers a short distance of 10 meters. Bluetooth is an example of a PAN.
+* **Personal Area Network (PAN)** - PAN covers a short distance of 10 meters. Bluetooth is an example of a PAN.
 
-** * Metropolitan Area Network (MAN)** - MANs are used in a single geographic region, such as a city or town.
+* **Metropolitan Area Network (MAN)** - MANs are used in a single geographic region, such as a city or town.
 
-** * Wide Area Network (WAN)** - WANs cover larger areas like different states and countries. The Internet, to date, is considered the largest WAN.
+* **Wide Area Network (WAN)** - WANs cover larger areas like different states and countries. The Internet, to date, is considered the largest WAN.
 
-** * Wireless Local Area Network (WLAN)** - Wireless LANs are used for wireless networks, connected both wired and wireless devices.
+* **Wireless Local Area Network (WLAN)** - Wireless LANs are used for wireless networks, connected both wired and wireless devices.

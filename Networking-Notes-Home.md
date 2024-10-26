@@ -960,3 +960,584 @@ Certain IP address ranges are reserved for specific functions:
 - **0.0.0.0/8**: Used to reference the **local network**.
 - **127.0.0.0/8**: Reserved for **loopback addresses**, typically **127.0.0.1**, used for self-testing.
 - **169.254.0.0/16**: Known as **link-local** or **APIPA addresses**, automatically assigned to devices unable to obtain a valid IP from a DHCP server.
+
+# Subnetting Explained
+
+**Subnetting** is a technique used to divide a large network into multiple, smaller, more manageable sub-networks or **subnets**. This helps to **enhance network performance**, improve **security**, and make **routing more efficient**. Here’s how subnetting addresses some common issues in larger networks:
+
+![image](https://github.com/user-attachments/assets/c4d1d72f-326b-41cf-9776-7b0bf7c01e79)
+
+
+1. **Single Broadcast Domain**:
+   - In a large network without subnetting, all hosts are in the same **broadcast domain**. This means a broadcast from any device will be received by every device on the network, resulting in **excessive traffic** and reduced network efficiency.
+   - By dividing the network into smaller subnets, each subnet can have its own broadcast domain. Broadcasts within a subnet will not affect other subnets, thereby **reducing unnecessary traffic**.
+
+2. **Network Security**:
+   - Without subnetting, every device on the network can reach every other device. This is risky, as sensitive information on servers may be accessible to unauthorized users or devices.
+   - Subnetting allows you to isolate devices into separate subnets. For example, a server containing sensitive information can be placed in a different subnet from user workstations, enhancing **network security**.
+
+3. **Organizational Management**:
+   - Subnetting can align network organization with departmental structure, making management and access control easier. Different departments, like **Accounting** and **Marketing**, can have separate subnets, with access policies tailored to each.
+  
+### Subnetting Example
+Imagine a network with the address **10.0.0.0/24**, where all devices are in the same subnet. Subnetting can be applied to divide this network:
+
+![image](https://github.com/user-attachments/assets/945b7643-5d1a-4994-9c1b-db03afc38404)
+
+   - **10.0.0.0/24** for **Accounting** and **10.1.0.0/24** for **Marketing**.
+   - Now, each department has its own **broadcast domain**. **Packet filtering** can also be implemented on the router to control which devices in each subnet can communicate with each other, adding a layer of security.
+
+# CIDR (Classless Inter-Domain Routing)
+
+**CIDR (Classless Inter-Domain Routing)** is a modern method for assigning public IP addresses, introduced in 1993 by the Internet Engineering Task Force (IETF). It was designed to address several significant issues related to IP address allocation and routing efficiency:
+
+### Goals of CIDR:
+1. **Address Exhaustion**:
+   - IPv4 addresses were running out due to the rigid classful addressing scheme, where large blocks of addresses (like Class A) were often allocated but underutilized. CIDR allows for more flexible address assignments, reducing wastage.
+
+2. **Routing Table Growth**:
+   - The previous method of routing based on classful networks led to an explosion in routing tables. CIDR enables aggregation of routes, helping to slow the growth of routing tables in Internet routers, thus improving routing efficiency.
+
+### Classful vs. Classless Addressing:
+Before CIDR, public IP addresses were divided into classes with specific subnet masks:
+- **Class A**: /8 subnet mask, allowing for 16,777,216 possible IP addresses.
+- **Class B**: /16 subnet mask, with 65,536 possible addresses.
+- **Class C**: /24 subnet mask, providing only 256 addresses.
+
+In many cases, organizations received entire Class A or Class B ranges, leading to significant unused addresses. For example, IBM received all addresses in the **9.0.0.0/8** range, which resulted in many addresses being unassigned and contributing to IPv4 scarcity.
+
+### CIDR Implementation:
+With CIDR, organizations can receive IP addresses based on their actual needs rather than being confined to class boundaries. For instance:
+- If a company requires **12 public IP addresses**, it might be allocated a block like **190.5.4.16/28**. This CIDR notation specifies that the first 28 bits are for the network, leaving 4 bits for host addresses.
+
+### Calculating Usable IP Addresses:
+To determine the number of usable IP addresses within a CIDR block, you can use the formula:
+
+\[
+\text{Number of Usable IP Addresses} = 2^{\text{number of host bits}} - 2
+\]
+
+In the example of **190.5.4.16/28**:
+- The subnet mask of **/28** means there are **4 host bits** (32 total bits - 28 network bits).
+- Calculating gives \(2^4 - 2 = 16 - 2 = 14\) usable IP addresses.
+- The first address (**190.5.4.16**) is the network address, and the last address (**190.5.4.31**) is the broadcast address. The usable addresses are from **190.5.4.17** to **190.5.4.30**.
+
+### Benefits of CIDR:
+- **More Efficient IP Address Allocation**: Organizations can get the precise number of addresses they need, reducing waste.
+- **Simplified Routing**: Aggregating routes based on CIDR reduces the complexity and size of routing tables.
+- **Flexibility**: CIDR allows for the creation of networks of varying sizes, accommodating diverse organizational needs.
+
+# Creating Subnets
+
+Subnetting allows for more efficient use of IP addresses by dividing a larger network into smaller, manageable sub-networks (subnets). Here’s how you can subnet a Class C address, specifically **192.168.0.0/24**, to meet specific requirements.
+
+### Subnetting Process
+
+#### 1. Determine Subnet Requirements
+- **How many subnets do we need?**
+  - For **2 subnets**, we need \(2^x = 2\), where \(x\) is the number of subnet bits. This means \(x = 1\) (we need 1 additional subnet bit).
+
+- **How many hosts per subnet do we need?**
+  - For **50 hosts**, we use the formula \(2^y - 2\), where \(y\) is the number of remaining host bits. In our case, we need enough bits to accommodate at least 50 hosts.
+
+#### 2. Subnetting Calculations
+- Starting with **192.168.0.0/24**, we convert it to binary:
+  - **IP Address**:  
+    ```
+    192.168.0.0 = 11000000.10101000.00000000.00000000
+    ```
+  - **Subnet Mask**:  
+    ```
+    255.255.255.0 = 11111111.11111111.11111111.00000000
+    ```
+
+- **Adjust the Subnet Mask**:  
+  - Since we need 1 more bit for subnets, we convert one of the host bits (0) to a subnet bit (1):
+  - New Subnet Mask:  
+    ```
+    255.255.255.128 = 11111111.11111111.11111111.10000000
+    ```
+  - This means we now have **25 bits** for the network and **7 bits** for hosts.
+
+#### 3. Calculate Host Capacity
+- With **7 bits** remaining for hosts, we can calculate the number of usable IP addresses:
+  - \(2^7 - 2 = 128 - 2 = 126\)
+  - This is sufficient for our requirement of 50 hosts per subnet.
+
+#### 4. Define Subnet Ranges
+- Now we can define the two subnets:
+  - **First Subnet**:
+    - Network Address: **192.168.0.0/25**
+    - IP Address Range: **192.168.0.0** to **192.168.0.127**
+    - Usable IP Addresses: **192.168.0.1** to **192.168.0.126**
+    - Broadcast Address: **192.168.0.127**
+
+  - **Second Subnet**:
+    - Network Address: **192.168.0.128/25**
+    - IP Address Range: **192.168.0.128** to **192.168.0.255**
+    - Usable IP Addresses: **192.168.0.129** to **192.168.0.254**
+    - Broadcast Address: **192.168.0.255**
+
+### Summary
+By using the subnetting process, we've effectively divided the Class C network **192.168.0.0/24** into two smaller subnets that can each support at least 50 hosts:
+- **Subnet 1**: **192.168.0.0/25** (126 usable addresses)
+- **Subnet 2**: **192.168.0.128/25** (126 usable addresses)
+
+This subnetting allows for better organization, improved security, and more efficient use of the available IP address space.
+
+# Understanding Variable Length Subnet Masks (VLSM)
+
+The implementation of Variable-Length Subnet Masking (VLSM) allows organizations to optimize their use of IPv4 addresses, especially given the limited availability of private IP addresses. Here’s a structured overview of how to carry out VLSM based on your example, which outlines the steps taken to allocate subnets efficiently for a network.
+
+### Steps to Implement Variable-Length Subnet Masking (VLSM)
+
+**Given Network Requirements:**
+- HQ LAN: 50 hosts
+- BRANCH 1: 30 hosts
+- BRANCH 2: 20 hosts
+- WAN 1 (HQ to BRANCH 1): 2 hosts
+- WAN 2 (HQ to BRANCH 2): 2 hosts
+- WAN 3 (BRANCH 1 to BRANCH 2): 2 hosts
+
+**Total Host Requirement:** 106 hosts
+
+#### Step 1: Identify Host Requirements
+We will organize the subnets from the highest to lowest host requirement:
+1. HQ LAN – 50 hosts
+2. BRANCH 1 – 30 hosts
+3. BRANCH 2 – 20 hosts
+4. WAN 1 – 2 hosts
+5. WAN 2 – 2 hosts
+6. WAN 3 – 2 hosts
+
+#### Step 2: Determine the Class of IP Subnet
+For our requirements, we choose a **Class C** address space since we need only 106 hosts. We will use **192.168.10.0** as our base IP address.
+
+#### Step 3: Identify Host Bits for Each Subnet
+- **HQ LAN (50 hosts):**
+  - **Host Bits:** 6 bits (2^6 = 64, usable = 62)
+  
+#### Step 4: Calculate the Subnet Mask
+- For HQ LAN: 
+  - **Subnet Mask:** \(32 - 6 = /26\) or **255.255.255.192**
+
+#### Step 5: Get the Increment
+- For HQ LAN: 
+  - **Increment:** \(2^6 = 64\)
+
+#### Step 6: Determine Network Address, Broadcast Address, and IP Address Range
+- **Network Address for HQ LAN:** 192.168.10.0
+- **Broadcast Address:** 192.168.10.63
+- **Usable IP Addresses:** 192.168.10.1 to 192.168.10.62
+
+### Continuing with VLSM for Remaining Subnets
+
+**1. BRANCH 1 LAN (30 hosts):**
+- **Host Bits:** 5 bits (2^5 = 32, usable = 30)
+- **Subnet Mask:** \(32 - 5 = /27\) or **255.255.255.224**
+- **Increment:** \(2^5 = 32\)
+- **Network Address:** 192.168.10.64
+- **Broadcast Address:** 192.168.10.95
+- **Usable IP Addresses:** 192.168.10.65 to 192.168.10.94
+
+**2. BRANCH 2 LAN (20 hosts):**
+- **Host Bits:** 5 bits (2^5 = 32, usable = 30)
+- **Subnet Mask:** \(32 - 5 = /27\) or **255.255.255.224**
+- **Increment:** \(2^5 = 32\)
+- **Network Address:** 192.168.10.96
+- **Broadcast Address:** 192.168.10.127
+- **Usable IP Addresses:** 192.168.10.97 to 192.168.10.126
+
+**3. WAN 1 (HQ to BRANCH 1) (2 hosts):**
+- **Host Bits:** 2 bits (2^2 = 4, usable = 2)
+- **Subnet Mask:** \(32 - 2 = /30\) or **255.255.255.252**
+- **Increment:** \(2^2 = 4\)
+- **Network Address:** 192.168.10.128
+- **Broadcast Address:** 192.168.10.131
+- **Usable IP Addresses:** 192.168.10.129 to 192.168.10.130
+
+**4. WAN 2 (HQ to BRANCH 2) (2 hosts):**
+- **Host Bits:** 2 bits (2^2 = 4, usable = 2)
+- **Subnet Mask:** \(32 - 2 = /30\) or **255.255.255.252**
+- **Increment:** \(2^2 = 4\)
+- **Network Address:** 192.168.10.132
+- **Broadcast Address:** 192.168.10.135
+- **Usable IP Addresses:** 192.168.10.133 to 192.168.10.134
+
+**5. WAN 3 (BRANCH 1 to BRANCH 2) (2 hosts):**
+- **Host Bits:** 2 bits (2^2 = 4, usable = 2)
+- **Subnet Mask:** \(32 - 2 = /30\) or **255.255.255.252**
+- **Increment:** \(2^2 = 4\)
+- **Network Address:** 192.168.10.136
+- **Broadcast Address:** 192.168.10.139
+- **Usable IP Addresses:** 192.168.10.137 to 192.168.10.138
+
+### Summary of VLSM Allocation
+
+| Subnet         | Hosts Required | Host Bits | Subnet Mask     | Increment | Network Address | Broadcast Address | Usable IP Range           |
+|----------------|----------------|-----------|------------------|-----------|------------------|--------------------|---------------------------|
+| HQ LAN         | 50             | 6         | /26 (255.255.255.192) | 64        | 192.168.10.0     | 192.168.10.63      | 192.168.10.1 - 192.168.10.62 |
+| BRANCH 1       | 30             | 5         | /27 (255.255.255.224) | 32        | 192.168.10.64    | 192.168.10.95      | 192.168.10.65 - 192.168.10.94 |
+| BRANCH 2       | 20             | 5         | /27 (255.255.255.224) | 32        | 192.168.10.96    | 192.168.10.127     | 192.168.10.97 - 192.168.10.126 |
+| WAN 1          | 2              | 2         | /30 (255.255.255.252) | 4         | 192.168.10.128   | 192.168.10.131     | 192.168.10.129 - 192.168.10.130 |
+| WAN 2          | 2              | 2         | /30 (255.255.255.252) | 4         | 192.168.10.132   | 192.168.10.135     | 192.168.10.133 - 192.168.10.134 |
+| WAN 3          | 2              | 2         | /30 (255.255.255.252) | 4         | 192.168.10.136   | 192.168.10.139     | 192.168.10.137 - 192.168.10.138 |
+
+### Conclusion
+Using VLSM allows organizations to optimize their IP address allocation efficiently, minimizing waste and ensuring that each subnet has sufficient addresses for their requirements. By carefully analyzing the host requirements and allocating subnets accordingly, it’s possible to create a well-structured network.
+
+# Private IP Addresses Explained
+
+The original design of the Internet envisioned that every host on every network would have a unique, routable IP address. Organizations seeking Internet access would submit documentation detailing their internal networks and the number of hosts, after which they would receive the necessary IP addresses. However, this approach posed a significant challenge: if every host worldwide were assigned a unique IP address, we would have exhausted the available IP addresses long ago!
+
+To tackle the issue of IP address exhaustion, the concept of private IP addressing was introduced. Private IP addresses can be utilized within the internal networks of any organization and do not require global uniqueness.
+
+For instance, consider this example of private IP addressing:
+
+![image](https://github.com/user-attachments/assets/56b13afd-f00a-4200-ae68-33fedc00a47f)
+
+
+In the example, two unrelated organizations each use the same private IP network (10.0.0.0/24) within their internal networks. Since private IP addresses do not need to be globally unique, both organizations can operate using addresses from the same range. To connect to the Internet, these organizations can employ a technology known as Network Address Translation (NAT), which will be covered in later lessons.
+
+There are three ranges of IP addresses designated for private networks (such as your home LAN or office):
+
+- **10.0.0.0 – 10.255.255.255**
+- **172.16.0.0 – 172.31.255.255**
+- **192.168.0.0 – 192.168.255.255**
+
+Internet routers are programmed to disregard any packets originating from these private IP address ranges, rendering them non-routable on the Internet.
+
+# Ethernet Explained
+
+Ethernet is the dominant networking technology for local area networks (LANs) today, providing the standards for wiring and signaling at the Physical layer of the OSI model. At the Data Link layer, Ethernet specifies frame formats and communication protocols.
+
+Defined by the IEEE 802.3 standard, Ethernet employs the Carrier Sense Multiple Access with Collision Detection (CSMA/CD) method, enabling speeds of up to 100 Gbps. It supports various cable types, including coaxial, twisted pair, and fiber optic.
+
+**Note:** The term "Ethernet LAN" refers to a network composed of computers, switches, and various cable types that adhere to the Ethernet standard for communication. It remains the most widely used LAN technology in the world today.
+
+## What is an Ethernet Frame?
+
+We've already covered that the encapsulated data defined by the Network Access layer is referred to as an Ethernet frame. An Ethernet frame begins with a header that includes the source and destination MAC addresses, along with other information. The middle section of the frame contains the actual data, and it concludes with a field known as the Frame Check Sequence (FCS).
+
+The structure of the Ethernet frame is outlined in the IEEE 802.3 standard. Below is a graphical representation of an Ethernet frame, along with descriptions of each field:
+
+![image](https://github.com/user-attachments/assets/1e8d38d3-710b-4d0e-8cee-dafbae560302)
+
+
+**Ethernet Frame Structure:**
+
+- **Preamble:** Signals the start of a frame and helps with synchronization.
+- **SFD (Start Frame Delimiter):** Indicates that the Destination MAC Address field will start with the next byte.
+- **Destination MAC:** Identifies the receiving device.
+- **Source MAC:** Identifies the sending device.
+- **Type:** Specifies the type of protocol contained within the frame, such as IPv4 or IPv6.
+- **Data and Pad:** Contains the payload data. Padding is added if necessary to meet the minimum length requirement of 46 bytes for this field.
+- **FCS (Frame Check Sequence):** Contains a 32-bit Cyclic Redundancy Check (CRC) that helps detect corrupted data.
+
+The FCS field is the only component in the Ethernet trailer and enables the receiver to determine if any errors occurred during transmission. It's important to note that Ethernet can only detect data corruption while the frame is in transit; it does not provide mechanisms for recovering lost frames. Error recovery is typically handled by higher-level protocols, such as TCP.
+
+# MAC and IP Addresses
+
+### MAC Address
+A Media Access Control (MAC) address is a 48-bit (6-byte) identifier used for communication between two hosts in an Ethernet environment. As a hardware address, it is stored in the firmware of the network interface card (NIC).
+
+Each network card manufacturer is assigned a unique 3-byte code known as the Organizationally Unique Identifier (OUI). Manufacturers ensure that all NICs have a MAC address that begins with this OUI, while the remaining 3 bytes are assigned a unique value, ensuring that every MAC address is globally unique.
+
+MAC addresses are typically formatted as 12 hexadecimal digits. For example, consider the MAC address:
+
+**D8-D3-85-EB-12-E3**
+
+Each hexadecimal character represents 4 bits, meaning the first six characters indicate the vendor (in this case, Hewlett Packard).
+
+#### How to Find Your MAC Address
+- **Windows:** Open the Command Prompt by navigating to Start → Programs → Accessories → Command Prompt. Type the command `ipconfig /all` and look for the field labeled **Physical Address** under the Ethernet adapter settings.
+
+![image](https://github.com/user-attachments/assets/8088297e-0c03-413b-ba45-db6ee4ca7e32)
+
+  
+- **Linux:** Open a terminal and type the command `ifconfig`. Your MAC address will be displayed next to **HWaddress**.
+
+![image](https://github.com/user-attachments/assets/3a4aa1f6-98ad-4474-a74a-b18b14b7c9af)
+
+
+---
+
+### IP Address
+An IP address is a 32-bit number that identifies a host on a network. Every device that communicates on a TCP/IP network must have an IP address configured. For example, to access the Internet, your computer needs an assigned IP address, typically provided by your router through your Internet Service Provider (ISP).
+
+IP addresses are usually expressed in the format of four decimal numbers separated by periods (e.g., **10.0.50.1**). The first part represents the network the device is on (e.g., **10.0.0.0**), while the second part identifies the specific host device (e.g., **10.0.50.1**).
+
+Unlike MAC addresses, which are hardware-based, IP addresses are logical and can be configured manually or obtained from a DHCP server.
+
+> **Note:** The term **IP address** generally refers to IPv4, the fourth version of the Internet Protocol. A newer version, IPv6, uses 128-bit addressing.
+
+---
+
+### Private IP Addresses
+There are three ranges of addresses designated for use in private networks (e.g., your home LAN). These addresses are not routable over the Internet:
+
+- **10.0.0.0 – 10.255.255.255**
+- **172.16.0.0 – 172.31.255.255**
+- **192.168.0.0 – 192.168.255.255**
+
+#### How to Find Your IP Address
+- **Windows:** Open the Command Prompt (Start → Programs → Accessories → Command Prompt) and type the command `ipconfig`. You should see a field labeled **IP Address**.
+
+![image](https://github.com/user-attachments/assets/ee561798-bb86-4e8f-9c14-808d813d2589)
+
+
+- **Linux:** Open a terminal and enter the command `ifconfig`. Look for the field labeled **inet addr**.
+
+![image](https://github.com/user-attachments/assets/ab0fe9a0-ea28-443f-809f-88d21d84937f)
+
+# Types of Ethernet Cabling
+
+There are three primary types of cables used for Ethernet networking: coaxial, twisted pair, and fiber-optic cabling. While twisted pair cabling is the most widely used in modern LANs, fiber-optic cabling is gaining popularity, especially in high-performance networks. Coaxial cabling is primarily utilized for cable Internet access. Let’s delve into each cable type in more detail.
+
+### Coaxial Cabling
+Coaxial cable consists of an inner conductor at the center, surrounded by an insulating layer, which is further encased by an outer conducting shield. This design makes coaxial cabling resistant to external interference. There are two main types of coaxial cabling: **thinnet** and **thicknet**, both of which can achieve maximum transmission speeds of up to 10 Mbps. Although coaxial cabling was once prevalent in computer networks, it has largely been replaced by twisted-pair cabling in contemporary installations.
+
+![Coaxial Cable](https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Coaxial_cable.svg/1200px-Coaxial_cable.svg.png)
+
+### Twisted-Pair Cabling
+Twisted-pair cables consist of four pairs of wires twisted together to minimize crosstalk and reduce outside interference. This type of cabling is commonly used in modern LANs and can support both telephone and network connections. Twisted-pair cabling comes in two versions:
+
+- **Unshielded Twisted-Pair (UTP)**: Lacks additional shielding, making it more susceptible to external interference.
+- **Shielded Twisted-Pair (STP)**: Features an extra layer of insulation that protects data from interference, enhancing performance in noisy environments.
+
+![UTP Cable](https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UTP_cat5e.jpg/800px-UTP_cat5e.jpg)
+
+A twisted-pair cable typically uses an **8P8C connector**, which is often incorrectly referred to as an RJ45 connector.
+
+![RJ45 Connector](https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/RJ45_connector.jpg/800px-RJ45_connector.jpg)
+
+### Fiber-Optic Cabling
+Fiber-optic cabling transmits data as light signals through strands of glass encased in a cladding material. This type of cabling supports longer distances than any other cabling type, often reaching up to several miles, and is immune to electromagnetic interference. While fiber-optic cabling offers numerous advantages, its main drawback is its higher cost compared to other cabling types.
+
+There are two main types of fiber-optic cables:
+
+- **Single-Mode Fiber (SMF)**: Utilizes a single ray of light to transmit data, making it suitable for long-distance applications.
+- **Multi-Mode Fiber (MMF)**: Employs multiple rays of light for data transmission and is generally less expensive than SMF.
+
+Four common types of connectors used with fiber-optic cables include:
+
+- **ST (Straight-Tip Connector)**
+- **SC (Subscriber Connector)**
+- **FC (Fiber Channel)**
+- **LC (Lucent Connector)**
+
+![Optical Fiber Cable](https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Fiber_optic_cable_1.jpg/800px-Fiber_optic_cable_1.jpg)
+
+Each cable type has its specific use cases and advantages, making it essential to choose the right one for your networking needs.
+
+# IEEE Ethernet Standards
+
+### IEEE Ethernet Standards
+
+Ethernet is defined by several IEEE 802.3 standards, which outline the physical and data-link layer specifications for Ethernet networks. Below are the key 802.3 standards:
+
+- **10Base-T (IEEE 802.3)**: Offers speeds of 10 Mbps using category 3 unshielded twisted pair (UTP) wiring, with a maximum length of 100 meters.
+
+- **100Base-TX (IEEE 802.3u)**: Known as Fast Ethernet, this standard utilizes category 5, 5E, or 6 UTP wiring and supports speeds of 100 Mbps over distances up to 100 meters.
+
+- **100Base-FX (IEEE 802.3u)**: Another version of Fast Ethernet that operates over multi-mode optical fiber, with a maximum distance of 412 meters.
+
+- **1000Base-CX (IEEE 802.3z)**: This standard uses copper twisted-pair cabling and supports speeds of 1 Gbps over distances of up to 25 meters.
+
+- **1000Base-T (IEEE 802.3ab)**: Known as Gigabit Ethernet, it operates at 1 Gbps using Category 5 UTP wiring, with a maximum length of 100 meters.
+
+- **1000Base-SX (IEEE 802.3z)**: A Gigabit Ethernet standard that runs over multi-mode fiber-optic cables.
+
+- **1000Base-LX (IEEE 802.3z)**: Another Gigabit Ethernet standard, but this one operates over single-mode fiber.
+
+- **10GBase-T (802.3an)**: This standard enables 10 Gbps connections using category 5e, 6, and 7 UTP cables.
+
+### Naming Convention
+
+The naming convention for these standards is quite informative:
+- The first number indicates the maximum speed of the network in megabits per second (Mbps).
+- The term **Base** refers to **baseband** signaling, meaning that the signals are transmitted without modulation.
+- The last part of the standard name specifies the type of cabling used to transmit the signals. For example, in **1000Base-T**, the '1000' signifies a speed of up to 1000 Mbps, 'Base' indicates baseband signaling, and 'T' denotes twisted-pair cabling.
+
+These standards collectively facilitate a wide range of Ethernet applications, from home networks to enterprise-level communications.
+
+# Types of Ethernet Cables – Straight-Through and Crossover
+
+### Ethernet Cable Types
+
+Ethernet cables are categorized into two main types based on their wiring configurations:
+
+#### 1. Straight-Through Cable
+A straight-through cable features identical wiring on both ends. This means that each pin on one end corresponds directly to the same pin on the other end (e.g., pin 1 connects to pin 1, pin 2 to pin 2, and so forth).
+
+**Uses**:  
+Straight-through cables are typically used to connect different types of devices, such as:
+- Computer to hub
+- Computer to switch
+- Router to hub
+- Router to switch
+
+In this configuration, computers and routers utilize wires 1 and 2 to transmit data, while they use wires 3 and 6 to receive data. Conversely, hubs and switches use wires 1 and 2 for receiving data and wires 3 and 6 for sending data. Therefore, to connect two computers directly, a crossover cable is necessary.
+
+![Straight-through cable](https://via.placeholder.com/150)  
+*Image representing a straight-through cable.*
+
+#### 2. Crossover Cable
+A crossover cable has swapped wire pairs, meaning that different pins are interconnected. For example, pin 1 on one end connects to pin 3 on the other end, and pin 2 connects to pin 6.
+
+**Uses**:  
+Crossover cables are essential when connecting devices that use the same wires to send and receive data. For instance, when connecting two computers directly, using a straight-through cable would cause issues because both computers would send data on wires 1 and 2. Since both computers expect to receive data on wires 3 and 6, this configuration would lead to communication failures. Thus, a crossover cable is required for these connections.
+
+![Crossover cable](https://via.placeholder.com/150)  
+*Image representing a crossover cable.*
+
+### Note
+Many modern devices feature **Auto MDI-X** capability, allowing them to automatically detect and configure the appropriate cable connection type. This functionality eliminates the necessity for specific cable types between certain devices. Additionally, Gigabit Ethernet and faster standards utilize all four wire pairs to transfer data in both directions simultaneously, enhancing performance and efficiency.
+
+# Cisco PoE Explained – What is Power over Ethernet?
+
+### Power over Ethernet (PoE)
+
+Power over Ethernet (PoE) is a technology that enables the transmission of both electrical power and network data over a single Ethernet cable. This is particularly useful for devices such as wireless access points (APs), VoIP phones, and IP cameras, especially when they are installed far from power outlets.
+
+**Key Components:**
+- **Power Sourcing Equipment (PSE)**: This refers to the network devices, such as LAN switches, that supply power to other devices. PSE delivers power in Direct Current (DC) form.
+- **Powered Device (PD)**: This refers to the devices receiving power via PoE, such as IP phones or access points.
+
+### How Does Power over Ethernet Work?
+
+Not all devices are designed to receive power through Ethernet ports; connecting a non-PoE device to a PSE could damage it. To ensure compatibility and prevent damage, PoE uses an IEEE standardized mechanism called **autonegotiation**.
+
+**Autonegotiation Process:**
+- The process initiates a handshake between the PSE and the PD to determine how much power the PD requires. This handshake must occur while the PD is powered off, as it needs to boot up and initialize using the power supplied.
+- Autonegotiation allows the PSE to avoid powering devices that cannot accept power over Ethernet, thereby preventing potential damage to both the Ethernet port and the device.
+
+### PoE Standards
+
+During the autonegotiation phase, the PD communicates its power requirements to the PSE. The following are the key PoE standards and their power specifications:
+
+1. **PoE (IEEE 802.3af)**:
+   - Supplies up to 15 watts of DC power from the PSE, providing approximately 12.95 watts to the PD (accounting for losses over the cable).
+   - Utilizes two pairs of wires, such as CAT3 or CAT5.
+
+2. **PoE+ (IEEE 802.3at)**:
+   - Supplies up to 30 watts of DC power from the PSE, delivering about 25.5 watts to the PD.
+   - Also uses two pairs of wires, like CAT5 or higher.
+
+3. **UPoE (Universal PoE, IEEE 802.3bt)**:
+   - Supplies up to 60 watts of DC power from the PSE, with around 51 watts available for the PD.
+   - Utilizes all four pairs of wires.
+
+4. **UPoE+ (Universal PoE+, IEEE 802.3bt)**:
+   - Supplies up to 100 watts of DC power from the PSE, providing about 71.3 watts to the PD.
+   - Also uses four pairs of Ethernet cabling.
+
+### Note on PoE Classes
+
+Under the PoE standards, various classes dictate the power levels available:
+- **IEEE 802.3af** has four classes with different wattage limits.
+- **IEEE 802.3at** has a single class.
+- **IEEE 802.3bt** has four classes that support higher power levels.
+
+### Implementing PoE
+
+Implementing PoE in a LAN network requires careful planning and design. Key considerations include the types of powered devices, their power requirements, the available switch ports, and power supplies. PoE can be implemented in two main ways:
+
+1. **Endspan**:
+   - This refers to PoE switches, sometimes called "endpoints." The Ethernet ports on these switches supply both power and data to PoE-capable devices (PDs).
+
+   ![Endspan PoE](https://via.placeholder.com/150)  
+   *Image representing endspan PoE implementation.*
+
+2. **Midspan**:
+   - If an existing non-PoE switch needs to power a PoE device, a midspan PoE device, often called a **PoE injector**, is placed between the non-PoE switch and the PD. The PoE injector connects to the non-PoE switch and supplies power to the PD.
+
+   ![Midspan PoE](https://via.placeholder.com/150)  
+   *Image representing midspan PoE implementation.*
+
+By leveraging PoE technology, organizations can simplify their network infrastructure while providing power to devices located in challenging installation scenarios.
+
+# Network Devices
+
+### Network Devices in Today’s LANs
+
+In modern Local Area Networks (LANs), several key devices are commonly used to facilitate connectivity and communication. Here’s a brief overview of the most prevalent network devices:
+
+#### Hubs
+A hub functions as a central connection point for all devices in a network. It operates at OSI Layer 1 and lacks the ability to understand Ethernet frames or addresses. When a hub receives a signal from one of its ports, it simply broadcasts that signal to all other ports, effectively sharing the data with all connected devices. 
+
+![Hub](https://via.placeholder.com/150)  
+*Example of a 4-port Ethernet hub (source: Wikipedia).*
+
+Today, hubs are largely considered obsolete and have been replaced by more efficient devices like switches.
+
+#### Switches
+A switch is similar to a hub but offers significant advantages. Operating at OSI Layer 2, a switch can inspect incoming traffic and make intelligent forwarding decisions based on MAC addresses. Each port on a switch acts as its own collision domain, enabling full-duplex communication, which allows simultaneous sending and receiving of data.
+
+![Cisco Switch](https://via.placeholder.com/150)  
+*Example of a Cisco switch (photo credit: Wikipedia).*
+
+#### Routers
+A router is responsible for routing packets between different networks. It typically operates at OSI Layer 3 and plays a crucial role in dividing broadcast domains. Routers also have the capability to filter traffic, manage IP addresses, and connect multiple networks, including the Internet and local networks.
+
+![Home Router](https://via.placeholder.com/150)  
+*Example of a typical home router.*
+
+### Summary
+In the sections that follow, we will explore each of these network devices in greater detail, examining their functions, features, and roles within a LAN. Understanding these devices is essential for anyone working with or studying networking technologies.
+
+## Network Hubs Explained
+
+### Network Hubs Explained
+
+A network hub acts as a central connection point for all devices within a local area network (LAN). Operating at OSI Layer 1, it has no capability to understand Ethernet frames or addresses. Instead, a hub simply receives signals from one port and broadcasts them to all other ports.
+
+![Network Hub](https://via.placeholder.com/150)  
+*Example of a 4-port Ethernet hub (image source: Wikipedia).*
+
+#### How Hubs Work
+When a hub receives a signal, it transmits that electrical signal out of all its other ports, except the port from which the signal originated. This means that all connected devices receive the data, but it leads to a significant amount of unnecessary network traffic, as shown in the example below:
+
+![How Hubs Work](https://via.placeholder.com/150)  
+*Illustration of how a hub broadcasts signals.*
+
+While all nodes on the network will eventually get the data, the lack of traffic management results in inefficiency. Hubs are now considered obsolete, with switches being the preferred choice in modern LAN environments.
+
+#### Disadvantages of Hubs
+Hubs have several notable disadvantages compared to switches, including:
+
+- **Traffic Awareness:** Hubs do not monitor or manage the traffic passing through them, leading to potential congestion.
+- **Collision Domain:** All devices connected to a hub share a single collision domain, which can cause data collisions and delays.
+- **Half-Duplex Operation:** Hubs typically operate in half-duplex mode, meaning they can either send or receive data at one time, but not both simultaneously.
+- **Security Risks:** Because a hub forwards traffic to all ports (except the source port), it poses security risks. Data can be easily intercepted using network sniffers, as all traffic is visible to every device connected to the hub.
+
+#### Note
+Hubs are also referred to as multiport repeaters because their primary function is to repeat the electrical signals received on one port to all other ports (except the incoming one).
+
+# Network Switch Explained
+
+### Network Switches Explained
+
+A switch serves as a pivotal device for connecting multiple hosts within a local area network (LAN), offering numerous advantages over hubs and bridges. Operating at OSI Layer 2, a switch can inspect incoming traffic and make informed forwarding decisions.
+
+![Cisco Switch](https://via.placeholder.com/150)  
+*Example of a Cisco switch (photo credit: Wikipedia).*
+
+#### How a Switch Works
+A switch manages data flow by examining the destination MAC address of each incoming frame and forwarding it exclusively to the intended host. Each port on a switch is its own collision domain, allowing for full-duplex communication, where data can be sent and received simultaneously.
+
+To efficiently route data, switches maintain a dynamic table known as the **MAC address table**. This table maps MAC addresses to their corresponding ports, enabling the switch to identify where each device is connected.
+
+#### Example of Switch Operation
+Consider the following scenario to illustrate how a switch operates:
+
+![Network Switch Example](https://via.placeholder.com/150)  
+*Illustration of how a switch forwards packets.*
+
+In this example, **Host A** wishes to communicate with **Host C**. Host A sends a packet addressed to Host C's MAC address. When this packet arrives at the switch, it inspects the destination MAC address and checks it against its MAC address table.
+
+- **If the MAC address is found:** The switch forwards the packet only through the port connected to Host C. As a result, only Host C receives the data, while other connected hosts do not see the frame.
+  
+- **If the MAC address is not found:** The switch will typically broadcast the frame to all ports, similar to how a hub operates, until it learns the MAC address's location.
+
+This targeted forwarding method significantly reduces unnecessary network traffic and enhances overall network efficiency compared to hubs.

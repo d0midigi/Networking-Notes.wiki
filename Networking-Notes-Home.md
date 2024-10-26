@@ -475,3 +475,225 @@ The **pipe character (|)** in IOS is a powerful feature that enhances command ou
 - **Cisco Packet Tracer** does not support the pipe function, so these commands and examples are best practiced in environments like **GNS3** or physical Cisco devices.
 
 Using the pipe command can significantly streamline the troubleshooting and configuration review process, making it easier to find the specific details you need quickly.
+
+# Running and Startup Configuration
+
+### Running and Startup Configuration in Cisco Devices
+
+In Cisco devices, there are two primary configuration files that manage how the device operates:
+
+1. **Running Configuration**
+2. **Startup Configuration**
+
+#### 1. Running Configuration
+- The **running configuration** is stored in the device’s **RAM** (Random Access Memory).
+- This configuration reflects the current operational state of the device. Any changes made in **global configuration mode** are immediately applied to the running configuration.
+- **Volatile Memory:** Since it resides in RAM, any power loss will result in the loss of all configurations stored in the running configuration.
+
+#### 2. Startup Configuration
+- The **startup configuration** is stored in **nonvolatile memory** (NVRAM). This means it retains the configuration even when the device is powered off or rebooted.
+- This file holds the configuration that the device will use upon startup.
+
+### Saving Configurations
+
+To ensure that your configuration changes are preserved across reboots, you must copy the running configuration to the startup configuration. This can be done with the following command:
+
+```plaintext
+Router#copy running-config startup-config
+Destination filename [startup-config]?
+Building configuration...
+[OK]
+```
+
+#### Command Breakdown:
+- **`copy running-config startup-config`**: This command initiates the process of copying the current running configuration to the startup configuration.
+- **Destination filename [startup-config]?**: This prompt allows you to specify a different filename if desired, but you can press Enter to accept the default (startup-config).
+- **Building configuration...**: Indicates that the copying process is underway.
+- **`[OK]`**: Confirms that the operation was successful.
+
+### Importance of Saving Configuration
+- Regularly saving the running configuration to the startup configuration is crucial for preventing data loss due to unexpected power outages or reboots.
+- It ensures that all configuration changes are retained and the device starts with the correct settings after a restart.
+
+This practice is essential for maintaining network stability and continuity in operations.
+
+# Transport Layer Explanation – Layer 4 of the OSI Model
+
+### Transport Layer Explanation – Layer 4 of the OSI Model
+
+The **Transport Layer** is the fourth layer of the **OSI (Open Systems Interconnection)** model, which provides a framework for understanding how data is transmitted across a network. This layer plays a crucial role in ensuring reliable and efficient communication between applications running on different hosts.
+
+### Role of the Transport Layer
+
+The Transport Layer is responsible for:
+
+1. **End-to-End Communication**: It establishes a communication path between the sender and the receiver, ensuring that data is delivered from one application to another across the network.
+
+2. **Segmentation and Reassembly**: The Transport Layer takes larger messages from the Application Layer and breaks them into smaller segments for transmission. Once received, it reassembles these segments back into the original message.
+
+3. **Logical Communication**: It provides logical communication between applications on different hosts by adding a transport header to the raw data. This header contains important information, such as source and destination port numbers, which are used to direct the segments to the appropriate applications.
+
+4. **Error Detection and Correction**: Depending on the protocol used, the Transport Layer can provide mechanisms for error detection and correction, ensuring that the data arrives intact and in the correct order.
+
+### Protocol Data Unit (PDU)
+
+In the Transport Layer, the PDU is referred to as a **Segment**. This segmentation allows for more manageable data transmission over the network, accommodating the limitations of underlying network devices.
+
+### Interaction with Other OSI Layers
+
+- **Upper Layers**: The Transport Layer works closely with the Application Layer, Presentation Layer, and Session Layer. These layers are responsible for preparing and sending raw data.
+  
+- **Lower Layers**: The Transport Layer interacts with the Network Layer, Data Link Layer, and Physical Layer, which handle the encapsulation and transmission of data through the network.
+
+### Protocols in the Transport Layer
+
+The most common protocols at the Transport Layer are:
+
+1. **Transmission Control Protocol (TCP)**
+   - **Connection-Oriented**: TCP establishes a connection before transmitting data, ensuring reliable delivery.
+   - **Guaranteed Delivery**: It uses mechanisms such as acknowledgments and retransmissions to ensure that all data segments are received and assembled correctly.
+   - **Flow Control**: TCP regulates the flow of data to prevent overwhelming the receiving device.
+
+2. **User Datagram Protocol (UDP)**
+   - **Connectionless**: UDP sends data without establishing a connection, making it faster but less reliable than TCP.
+   - **No Error Correction**: There is no guarantee of delivery, order, or error correction, making UDP suitable for applications where speed is critical, and occasional data loss is acceptable (e.g., video streaming, online gaming).
+  
+### Port Numbers
+
+Each application is assigned a unique **port number** that helps differentiate the type of data being transmitted. This port number is included in the transport header of the segment. For example:
+
+- **HTTP**: Port 80
+- **HTTPS**: Port 443
+- **SMTP**: Port 25
+- **POP3**: Port 110
+
+When a segment reaches its destination, the Transport Layer uses the port number to direct the data to the appropriate application. If the received protocol does not match the expected protocol for that application, the data will be discarded.
+
+In summary, the Transport Layer is essential for managing data transmission across networks, providing critical functions like segmentation, error detection, and ensuring that data reaches the correct application through the use of port numbers. By utilizing protocols like TCP and UDP, it facilitates both reliable and fast communication, tailored to the needs of various applications.
+
+![image](https://github.com/user-attachments/assets/29a1efb6-ad32-4d2d-8008-e52aa9ea4e75)
+
+
+# Network Ports Explained
+
+### Ports Explained
+
+A **port** is a 16-bit number used in computer networking to identify specific applications and services running on a host. This number helps to facilitate communication between devices on a TCP/IP network, allowing different applications to share the same IP address without conflicts.
+
+### How Ports Work
+
+When applications communicate over a network, they use ports to manage the traffic. Each application that provides a service opens a port on the local computer and listens for incoming connection requests. Here’s how it works:
+
+1. **Server Side**:
+   - Applications such as **FTP**, **HTTP**, and **SMTP** servers listen on specific ports for incoming requests. For example:
+     - **FTP** servers use port **21**.
+     - **HTTP** servers use port **80**.
+     - **HTTPS** servers use port **443**.
+
+2. **Client Side**:
+   - A client application sends requests to a server by specifying the server’s IP address and the corresponding port number. The client can choose any locally unused port number for its outgoing communication.
+
+#### Example
+
+Consider a scenario where a host with an IP address of **192.168.0.50** wants to communicate with an FTP server:
+
+![image](https://github.com/user-attachments/assets/d370ffc6-f2a2-44d3-ada1-a5be8661fc18)
+
+
+- The client sends a request to the FTP server’s IP address (e.g., **192.168.0.100**) on port **21** (the default port for FTP).
+- The client uses a locally available port, say **1200**, for this communication.
+- The FTP server processes the request and sends the response back to the client at **192.168.0.50:1200**.
+
+In this example, the communication is established using a combination of the server’s IP address and port, along with the client’s IP address and port. The unique combination of these values is referred to as a **socket**. In this case, the socket would be represented as **192.168.0.50:1200**.
+
+### Port Number Ranges
+
+Port numbers range from **0 to 65535** and are categorized into different groups:
+
+- **Well-Known Ports (0-1023)**: These ports are reserved for specific, widely-used services and applications. For example:
+  - **Port 21**: FTP
+  - **Port 22**: SSH
+  - **Port 25**: SMTP
+  - **Port 53**: DNS
+  - **Port 80**: HTTP
+  - **Port 443**: HTTPS
+
+- **Registered Ports (1024-49151)**: These ports can be registered for specific applications but are not as universally recognized as well-known ports. Developers can register these ports for use by their applications.
+
+- **Dynamic or Private Ports (49152-65535)**: These ports are typically used for private or temporary purposes and can be assigned dynamically by the operating system for applications needing a port for a short time.
+
+### Summary
+
+In summary, ports are essential for enabling applications to communicate effectively over a network. By specifying source and destination port numbers in packet headers, along with IP addresses, TCP and UDP ensure that data is routed to the appropriate applications on each host. The combination of an IP address and a port number, known as a socket, is crucial for establishing connections and enabling seamless communication between devices.
+
+# Transmission Control Protocol (TCP) Explained
+
+### Transmission Control Protocol (TCP)
+
+One of the primary protocols in the TCP/IP suite is **Transmission Control Protocol (TCP)**. It plays a crucial role in ensuring reliable and ordered delivery of data between applications running on hosts within a TCP/IP network. Because of its reliability, TCP is commonly used by applications that require consistent data transmission, such as **FTP**, **SSH**, **SMTP**, and **HTTP**.
+
+### Key Characteristics of TCP
+
+1. **Connection-Oriented**:
+   - Before any data is transmitted, TCP establishes a connection between two hosts through a process known as the **three-way handshake**. This involves three steps:
+     - **SYN**: The client sends a synchronization (SYN) packet to the server to initiate a connection.
+     - **SYN-ACK**: The server responds with a synchronization acknowledgment (SYN-ACK) packet.
+     - **ACK**: The client sends an acknowledgment (ACK) packet back to the server, completing the handshake.
+
+2. **Reliable Delivery**:
+   - TCP ensures that data is delivered reliably. It uses **sequence numbers** to keep track of the order of bytes sent from each host, enabling the receiver to reconstruct the data in the correct sequence. If any data is lost during transmission, TCP will retransmit that data based on the acknowledgment numbers received from the recipient.
+
+3. **Data Transfer and Connection Termination**:
+   - Once the connection is established, the data transfer phase begins. After all data has been sent and acknowledged, the connection is terminated through a process called **four-way handshake**.
+
+### TCP Header Structure
+
+The TCP header can be up to **24 bytes** long and includes several critical fields:
+
+| Field                  | Description                                                                                         |
+|------------------------|-----------------------------------------------------------------------------------------------------|
+| **Source Port**        | The port number of the application on the host sending the data.                                   |
+| **Destination Port**   | The port number of the application on the host receiving the data.                                 |
+| **Sequence Number**    | Used to identify each byte of data and ensure proper order during transmission.                     |
+| **Acknowledgment Number** | The next sequence number that the receiver expects to receive, confirming receipt of previous data. |
+| **Header Length**      | The size of the TCP header, measured in 32-bit words.                                             |
+| **Reserved**           | Reserved for future use, always set to 0.                                                          |
+| **Flags**              | Control flags used to manage the session (e.g., SYN, ACK, FIN).                                   |
+| **Window Size**        | The size of the sender's receive window, indicating how much data it can accept at once.          |
+| **Checksum**           | Used for error-checking the header and data to ensure integrity.                                   |
+| **Urgent Pointer**     | Indicates the offset from the current sequence number where the segment of non-urgent data begins. |
+| **Options**            | Various TCP options, such as Maximum Segment Size (MSS) and Window Scaling.                        |
+
+### Note
+
+TCP operates at the **Transport Layer (Layer 4)** of the OSI model, providing essential functionalities that facilitate reliable communication between applications on different hosts. Its robust features make it a fundamental protocol for many critical applications in networking.
+
+# TCP Three-Way Handshake
+
+Since TCP is a connection-oriented protocol, a connection needs to be established before two devices can communicate. TCP uses a process called the three-way handshake to negotiate the sequence and acknowledgement fields and start the session. 
+
+![image](https://github.com/user-attachments/assets/5ec6e50d-38b5-467d-a21b-78a69260446a)
+
+As the name implies, the three way handshake process consists of three main steps:
+
+1. Host A initiates a connection by sending the TCP SYN packet to the destination host. The packet contains the random sequence number (e.g., 5432) which marks the beginning of the sequence numbers for data that Host A will transmit.
+
+2. The Server receives the packet and responds with its own sequence number. The response also includes the ack number, which is Host A's sequence number incremented by 1 (+1).
+
+3. Host A acknowledges the response of the Server by sending the acknowledgement number, which is the Server's sequence number incremented by 1 (+1).
+
+An illustration with the numbers included:
+
+![image](https://github.com/user-attachments/assets/d352daab-8f00-4d80-ae54-dc22ca351fa8)
+
+After the data transmission process is finished, TCP will terminate the connection between the two endpoints. This four-step process is illustrated below:
+
+![image](https://github.com/user-attachments/assets/5b5a87b9-dd04-488d-b27a-c3e06b1c8f73)
+
+1. The client application that wants to close the connection sends a TCP segment with the FIN (Finished) flag set to 1.
+
+2. The server receives the TCP segment and acknowledges it with the ACK segment.
+
+3. Server sends its own TCP segment with the FIN flag set to 1 to the client to terminate the connection.
+
+4. The client acknowledges the server's FIN segment and closes the connection.

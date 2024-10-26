@@ -236,6 +236,9 @@ This command gives a quick summary of the operational status and configuration o
 
 Most Cisco routers come with an **Auxiliary (Aux) port**, which serves as a backup asynchronous port. Typically used as a dial-up port, the Aux port allows for remote router management. When connected to a modem, it enables an administrator to dial in and access the router’s command-line interface (CLI).
 
+![image](https://github.com/user-attachments/assets/c8f16b39-bebe-4221-9c4c-3f6051934eed)
+
+
 ### Connecting a Modem to the Aux Port
 To establish remote access via the Aux port, the network administrator uses a terminal emulation program to connect to the router. Configuring the Aux port is similar to setting up the console port:
 
@@ -246,3 +249,229 @@ Router(config-line)#login
 ```
 
 In this example, the **password** command sets a password for users dialing in, and the **login** command enforces password checking. This setup provides secure remote access to the router through the Aux port.
+
+## Cisco Console Rollover Cable
+
+A **rollover cable** typically comes with Cisco devices and is essential for initial configuration. This cable connects a computer’s serial port to the device’s console port. Named "rollover" because its wiring flips from end to end, the wire at pin 1 connects to pin 8 on the opposite end, pin 2 to pin 7, and so on.
+
+The rollover cable is distinctively **light blue** and features a **DB-9 connector** at one end and an **RJ-45 connector** at the other:
+
+![image](https://github.com/user-attachments/assets/f910a1bc-929e-44c0-9061-72553a7c7578)
+
+
+### Using the Rollover Cable
+To configure a Cisco device, connect the DB-9 end to your computer’s serial port and the RJ-45 end to the device's console port (typically marked in blue). Once connected, use terminal emulation software like **PuTTY** or **HyperTerminal** to access the device. Be sure to match the console port settings in your terminal software to the default Cisco configuration:
+
+- **Baud Rate**: 9600
+- **Hardware Flow Control**: None
+- **Data Bits**: 8
+- **Parity**: None
+- **Stop Bits**: 1
+
+![image](https://github.com/user-attachments/assets/3ba6c387-107b-4f7c-a968-485dccbed4ab)
+
+> **Note:** Newer Cisco devices often feature a USB console port, accommodating modern PCs that may lack serial ports.
+
+# Finding Help in IOS
+
+You can use the question mark (`?`) in Cisco IOS to display available commands within the current mode. For example:
+
+```
+Router#?
+Exec commands:
+  <1-99>      Session number to resume
+  auto        Exec level Automation
+  clear       Reset functions
+  clock       Manage the system clock
+  configure   Enter configuration mode
+  connect     Open a terminal connection
+  ...
+```
+
+If the output spans multiple pages, pressing the **spacebar** will show the next page, while **Enter** advances line-by-line. Press **q** to quit.
+
+To filter commands by starting letters, type the letters followed by `?`:
+
+```
+Router#de?
+debug  delete
+```
+
+For multi-word commands, you can use `?` after each keyword for the next option:
+
+```
+Router#debug ?
+  aaa           AAA Authentication, Authorization and Accounting
+  eigrp         EIGRP Protocol information
+  ...
+Router#debug eigrp ?
+  fsm      EIGRP Dual Finite State Machine events/actions
+  packets  EIGRP packets
+```
+
+Cisco IOS also supports **autocomplete**. Typing the initial characters and pressing **Tab** completes the command if there's only one match. Partial command abbreviations are also accepted, such as `sh ip int b` instead of `show ip interface brief`:
+
+```
+Router#sh ip int b
+Interface              IP-Address      OK? Method Status                Protocol 
+GigabitEthernet0/0     unassigned      YES NVRAM  administratively down down 
+GigabitEthernet0/1     unassigned      YES NVRAM  administratively down down 
+...
+```
+
+However, if an abbreviation is **ambiguous**, IOS will return an error:
+
+```
+Router#sh ip in b
+% Ambiguous command: "sh ip in b"
+```
+
+The message indicates that `in` could refer to multiple commands, like `inspect` or `interface`.
+
+# IOS Command Modes
+
+Cisco IOS has three main command modes: **User EXEC**, **Privileged EXEC**, and **Global Configuration**. Each mode serves a unique purpose and has its own commands, with additional submodes available in the Global Configuration mode for specific configurations.
+
+### 1. User EXEC Mode
+This is the initial mode upon logging into a Cisco device and has limited commands, mostly for viewing statistics and basic troubleshooting. The prompt is displayed as `Router>`.
+
+**Example commands:**
+- `ping` - Sends echo messages
+- `show` - Displays system information
+- `traceroute` - Traces route to a destination
+
+Abbreviations are supported; for example, typing `pin` for `ping` works because no other command starts with these letters.
+
+### 2. Privileged EXEC Mode
+This mode, also called **Enable Mode**, allows access to more commands than User EXEC. It requires entering the `enable` command from User EXEC mode. Commands include saving configurations, reloading the device, and accessing configuration mode. The prompt is displayed as `Router#`.
+
+**Example commands:**
+- `copy` - Copies files
+- `debug` - Enables debugging functions
+- `configure` - Enters configuration mode
+- `write` - Saves the running configuration
+
+### 3. Global Configuration Mode
+In this mode, you configure the device. Access it by typing `configure terminal` or `conf t` from Privileged EXEC mode. The prompt displays as `Router(config)#`. Commands here set device-wide configurations such as hostname and authentication, and allow access to configuration **submodes** like interface configuration.
+
+**Example commands:**
+- `hostname` - Sets device hostname
+- `interface` - Configures specific interfaces
+- `ip` - Configures IP settings
+
+### Submode Commands
+Global Configuration Mode includes various **submodes** for specific resources:
+- **Interface Configuration Mode**: Enter by specifying the interface with `interface TYPE/NUMBER`. The prompt changes to `Router(config-if)#`. 
+  - `description` - Adds an interface description
+  - `shutdown` - Disables the interface
+  - `ip address` - Sets IP for the interface
+
+### Command Navigation Tips
+- `?` - Lists available commands in the current mode or displays command completions.
+- Abbreviations - Supported in all modes. For instance, `sh ip int b` works instead of `show ip interface brief`.
+- **Autocomplete** - Start typing a command and press **Tab** to complete it if there’s only one match.
+  
+### Mode Summary:
+| Mode               | Prompt         | Accessed By           | Purpose                                              |
+|--------------------|----------------|-----------------------|------------------------------------------------------|
+| User EXEC          | `Router>`      | Login                 | Basic command access and troubleshooting             |
+| Privileged EXEC    | `Router#`      | `enable`             | Enhanced access, device maintenance, configuration   |
+| Global Configuration | `Router(config)#` | `configure terminal` | Device configuration                                |
+| Interface Configuration | `Router(config-if)#` | `interface TYPE/NUMBER` | Interface-specific settings                       |
+
+Each command mode and submode provides specific commands and prompts to help manage and configure Cisco devices effectively.
+
+# Running Privileged Commands in Global Config Mode
+
+Starting with IOS version 12.3, Cisco introduced the **do** command, allowing users to run **privileged EXEC** commands from within **global configuration mode** and **submodes** without needing to exit the current mode. This feature is particularly useful for checking interface status or device configurations directly while making changes, saving time and reducing the need to navigate between modes.
+
+### Example:
+If you’re in **interface configuration mode** and need to view interface details, you can use the **do** keyword before your command. Without **do**, the command won’t be recognized.
+
+```plaintext
+Router(config)#interface g0/0
+Router(config-if)#show interface g0/0
+                    ^
+% Invalid input detected at '^' marker.
+```
+
+To make it work, add **do** before the command:
+
+```plaintext
+Router(config-if)#do show interface g0/0
+GigabitEthernet0/0 is administratively down, line protocol is down (disabled)
+  Hardware is CN Gigabit Ethernet, address is 0030.a3ab.1601 (bia 0030.a3ab.1601)
+  MTU 1500 bytes, BW 1000000 Kbit, DLY 10 usec,
+  reliability 255/255, txload 1/255, rxload 1/255
+  Encapsulation ARPA, loopback not set
+  Keepalive set (10 sec)
+  Full-duplex, 100Mb/s, media type is RJ45
+  ...
+```
+
+With **do**, the command successfully executes, allowing you to view interface details without leaving **interface configuration mode**. This feature helps streamline configuration and troubleshooting by keeping you within the configuration context while accessing essential information.
+
+# PIPE Character in IOS
+
+The **pipe character (|)** in IOS is a powerful feature that enhances command output by allowing users to filter results based on specific criteria. By sending the output of a command through various functions, you can focus on the most relevant information without sifting through excessive data. Here are some key functions you can use with the pipe command:
+
+### Examples of Using the Pipe Function
+
+1. **Begin Function**
+   - **Command:** `show running-config | begin interface`
+   - **Description:** Displays the running configuration starting from the first occurrence of the word "interface."
+   - **Output:**
+     ```plaintext
+     interface FastEthernet0/0
+      ip address 10.10.10.1 255.255.255.0
+      duplex auto
+      speed auto
+     !
+     interface FastEthernet0/1
+      no ip address
+      shutdown
+      duplex auto
+      speed auto
+     ```
+   - **Abbreviation:** This can also be abbreviated to `show run | b int`.
+
+2. **Include Function**
+   - **Command:** `show run | include password`
+   - **Description:** Displays only lines containing the word "password."
+   - **Output:**
+     ```plaintext
+     no service password-encryption
+     enable password cisco
+     password cisco
+     password cisco
+     ```
+   - **Note:** The include function shows exact matches without context, which can sometimes lead to confusion.
+
+3. **Section Function**
+   - **Command:** `show run | section vty`
+   - **Description:** Displays only the section of the running configuration related to virtual terminal lines (VTY).
+   - **Output:**
+     ```plaintext
+     line vty 0 4
+      password cisco
+      login
+     line vty 5 15
+      password cisco
+      login
+     ```
+   - **Usefulness:** This function helps you to view the configuration for specific features, such as routing protocols, as shown below:
+
+   - **Command:** `show run | sec ospf`
+   - **Output:**
+     ```plaintext
+     ip ospf cost 100
+     router ospf 1
+      log-adjacency-changes
+      passive-interface FastEthernet0/0
+      network 10.10.0.0 0.0.255.255 area 0
+     ```
+
+### Note:
+- **Cisco Packet Tracer** does not support the pipe function, so these commands and examples are best practiced in environments like **GNS3** or physical Cisco devices.
+
+Using the pipe command can significantly streamline the troubleshooting and configuration review process, making it easier to find the specific details you need quickly.

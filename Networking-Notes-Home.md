@@ -695,3 +695,268 @@ After the data transmission process is finished, TCP will terminate the connecti
 3. Server sends its own TCP segment with the FIN flag set to 1 to the client to terminate the connection.
 
 4. The client acknowledges the server's FIN segment and closes the connection.
+
+# UDP (User Datagram Protocol) Explained
+
+Another key protocol in the TCP/IP suite is the User Datagram Protocol (UDP). UDP serves as a simplified alternative to TCP, enabling data delivery between applications on hosts within a TCP/IP network. Unlike TCP, however, UDP does not order or guarantee the sequence of arriving segments, classifying it as an *unreliable* protocol. Additionally, UDP is considered *connectionless* because it does not establish a virtual connection between endpoints before data transfer.
+
+Due to its minimal features compared to TCP, UDP consumes fewer network resources. This makes it well-suited for specific application types:
+
+- **Applications tolerant of data loss**: VoIP (Voice over IP) often uses UDP because lost packets are not retransmitted, reducing delay and preserving voice quality.
+- **Applications with built-in recovery**: Network File System (NFS) uses UDP since it manages data recovery through its own application layer code.
+
+The UDP header is concise, just 8 bytes, and includes the following fields:
+
+**UDP Header Fields**:
+
+- **Source port**: Port number of the sending application.
+- **Destination port**: Port number of the receiving application.
+- **Length**: Size of the UDP header and data.
+- **Checksum**: Error-checking for the header and data fields.
+
+> **Note**: UDP operates at the Transport Layer (Layer 4) of the OSI model.
+
+# IP Header
+
+An IP header is a prefix in each IP packet that contains essential routing and packet information, such as IP version, packet length, source and destination IP addresses, and more. Each field in the header plays a role in managing packet delivery across networks. Below are the key fields within an IP header:
+
+![image](https://github.com/user-attachments/assets/b14a005b-2951-46b9-b7a4-13ec4fa2f897)
+
+
+**IP Header Fields:**
+
+- **Version**: Indicates the IP protocol version (4 for IPv4).
+- **Header Length**: Specifies the length of the header in 32-bit words, with a minimum of 20 bytes and a maximum of 60 bytes.
+- **Priority and Type of Service**: Determines how the datagram should be handled. The first three bits set the priority, influencing how routers manage packet transmission.
+- **Total Length**: The complete length of the packet (header and data combined). IP packet lengths range from 20 bytes to 65,535 bytes.
+- **Identification**: Differentiates fragmented packets from distinct datagrams, aiding in reassembly if fragmentation occurs.
+- **Flags**: Control and identify packet fragments.
+- **Fragment Offset**: Helps in reassembling fragments, specifying the order of fragmented packets if the packet size exceeds frame capacity.
+- **Time to Live (TTL)**: Limits the packet's lifespan. If the packet doesn’t reach its destination before the TTL value reaches zero, it is discarded, preventing packets from looping indefinitely.
+- **Protocol**: Identifies the protocol used in the data section (e.g., TCP has protocol number 6, UDP is 17).
+- **Header Checksum**: A checksum used to validate the header's integrity. If a router detects a checksum discrepancy, the packet is discarded.
+- **Source IP Address**: The sender's IP address.
+- **Destination IP Address**: The recipient’s IP address.
+- **Options**: An optional field for additional information like security, testing, or debugging (often empty in standard IP headers).
+
+**Example**: 
+
+In a Wireshark-captured IP header, you might observe an IPv4 header with a length of 20 bytes, a protocol identifier for TCP, a TTL of 128, and clearly marked source and destination IP addresses. This information illustrates how the packet should be routed and delivered across a network.
+
+![image](https://github.com/user-attachments/assets/d289c5bd-e049-4c1c-b622-414859761784)
+
+# Unicast, Multicast, and Broadcast Addresses
+
+Ethernet addresses fall into three main categories: unicast, multicast, and broadcast addresses. Each serves a specific purpose in network communication within a Local Area Network (LAN).
+
+### 1. Unicast Addresses
+Unicast addresses are used to communicate with a single LAN interface, representing one specific device on the network. A frame sent to a unicast address targets only the designated device, not multiple devices on the LAN. The unicast address typically matches the MAC address of the intended recipient device.
+
+**Example**:  
+When a computer sends a unicast frame to a printer’s MAC address, only the printer receives and processes the frame, while other devices ignore it.
+
+![image](https://github.com/user-attachments/assets/8bfef8bb-5a67-4779-a61b-51401139c5b7)
+
+### 2. Multicast Addresses
+Multicast addresses enable communication with a group of devices within a LAN. When a frame is sent to a multicast address, it is forwarded to all members of that multicast group. This type of address is useful for applications requiring group communication, such as video conferencing or protocol updates.
+
+**Characteristics**:
+- Multicast addresses have a value of 1 in the least-significant bit of the first octet in the destination address. This bit allows network switches to recognize and distinguish multicast frames from unicast frames.
+
+- **Example**: `01:00:0C:CC:CC:CC` is an Ethernet multicast address used by CDP (Cisco Discovery Protocol).
+
+![image](https://github.com/user-attachments/assets/38504a44-5bbd-48c4-9269-d402d468f8e8)
+
+### 3. Broadcast Addresses
+Broadcast addresses target all devices on a LAN segment, ensuring that a frame reaches every connected device. Frames sent to a broadcast address are flooded out of all switch ports except the one where the frame originated.
+
+**Characteristics**:
+- The broadcast address is represented by `FF:FF:FF:FF:FF:FF`, a pattern of all binary ones.
+
+- **Example**: A DHCP Discover message is sent to the broadcast address so that all devices, particularly DHCP servers, can receive and respond to it.
+
+![image](https://github.com/user-attachments/assets/deb4b3d7-edc4-42bd-ad44-706907009ec9)
+
+These Ethernet address types—unicast, multicast, and broadcast—help efficiently route data within a LAN, whether communicating with a single device, a specific group, or all devices on the network.
+
+# Types of IP Addresses
+
+IP addresses are divided into three main types—unicast, multicast, and broadcast—each with unique operational characteristics for specific communication needs within a network.
+
+### 1. Unicast IP Addresses
+Unicast IP addresses are designated for one-to-one communication and are assigned to individual interfaces. These addresses are used to send packets directly to a single, specified host on the network.
+
+**Example**:  
+When a host wants to communicate with a server, it sends the packet to the unicast IP address of the server, such as `192.168.0.150`. This directs the data solely to the intended device, ensuring precise one-to-one communication.
+
+![image](https://github.com/user-attachments/assets/a502d723-9335-42fc-8081-76f9841b12d0)
+
+### 2. Multicast IP Addresses
+Multicast IP addresses enable one-to-many communication. Packets sent to a multicast IP address are directed to multiple hosts subscribed to a multicast group. Routers manage the distribution of multicast packets by forwarding them only to network segments with devices that have subscribed to the multicast group, while other hosts ignore them.
+
+**Example**:  
+If a router (R1) sends a packet to the multicast address `224.0.0.9`—used by RIPv2 (Routing Information Protocol version 2)—only routers on the network that are subscribed to this multicast address will process the packet. Other devices, like regular hosts, discard it.
+
+![image](https://github.com/user-attachments/assets/9a2233e4-c174-435e-9be2-f5a7cc5dce01)
+
+
+### 3. Broadcast IP Addresses
+Broadcast IP addresses are used for one-to-everybody communication within a broadcast domain. A broadcast packet reaches all hosts in the same network segment, making it ideal for network-wide announcements or discovery messages.
+
+![image](https://github.com/user-attachments/assets/e68ccc8f-9790-4811-b318-dca1f4642eed)
+
+
+**Types of Broadcast Addresses**:
+- **Directed Broadcast**: The address where all host bits are set to 1 for a specific subnet. For example, for the network `192.168.30.0` with a subnet mask of `255.255.255.0`, the directed broadcast address would be `192.168.30.255`.
+- **Local Broadcast**: The address `255.255.255.255` is used to send a packet to all devices on the local network.
+
+**Example**:  
+When router R1 sends a packet to `192.168.30.255`, all hosts within the `192.168.30.0/24` subnet will receive and process the packet.
+
+These IP address types—unicast, multicast, and broadcast—are integral to directing traffic within IP networks, enabling targeted or broad communication as needed.
+
+# What is IPv4 Address and its Role in the Network?
+
+**IPv4 (Internet Protocol version 4)** is a 32-bit address used to uniquely identify a network interface on a device, allowing it to communicate with other devices on a network or the internet. Part of the TCP/IP suite, IPv4 is the standard protocol for device communication on the internet. 
+
+### IPv4 Address Format
+IPv4 addresses consist of four decimal numbers, each separated by a period, in what’s known as “dotted decimal format.” Each section, or “octet,” is 8 bits long, allowing each number to range from 0 to 255. For example, the IPv4 address `192.168.10.100` in binary is:
+
+`11000000.10101000.00001010.01100100`
+
+![image](https://github.com/user-attachments/assets/01e288a9-ad38-4be0-87ef-463e21605dc9)
+
+
+This format allows for an address space from `0.0.0.0` to `255.255.255.255`, totaling over 4 billion unique addresses.
+
+IPv4 addresses are divided into **two parts**:
+- **Network Part**: The left-most bits identify the specific network. For instance, in the address `192.168.10.100` with a subnet mask of `/24`, the first 24 bits represent the network part.
+
+![image](https://github.com/user-attachments/assets/0ab030c3-6cfc-41c3-aa55-344f371127db)
+
+- **Host Part**: The remaining bits on the right identify a specific device (or host) on that network.
+
+Devices sharing the same network part can communicate directly, without needing traffic to be routed externally.
+
+### IPv4 Address Allocation
+IPv4 addresses can be allocated **statically** or **dynamically**:
+- **Static IP**: Manually assigned to a device and is best suited for routers, switches, and servers to maintain consistent addresses.
+- **Dynamic IP**: Assigned automatically using the Dynamic Host Configuration Protocol (DHCP) and is ideal for end-user devices like PCs, where addresses may change periodically.
+
+### Types of IPv4 Addresses
+IPv4 addresses are divided into **public** and **private** types:
+- **Public IP Address**: Routable on the internet and assigned by an Internet Service Provider (ISP) for external communication.
+- **Private IP Address**: Used within private networks for local communication. These addresses are not routable on the internet and fall within specific address ranges, such as `192.168.0.0/16`.
+
+IPv4 provides the foundation for internet communication, handling both external and internal network traffic by identifying and directing data between billions of devices.
+
+# Converting the Decimal IP Address to Binary
+
+IP addresses can be represented in either **decimal** or **binary** notation. While we often read and use IP addresses in decimal format, network devices only interpret them in **binary**, requiring us to know how to convert an IP address from decimal to binary.
+
+### Decimal IP Address Format
+IPv4 addresses are typically written as four decimal numbers (each ranging from 0 to 255) separated by periods. Each section, or **octet**, is 8 bits long, representing one byte of the 32-bit IPv4 address. 
+
+### Binary Number System
+The **binary system** is based on powers of 2, using only two digits, 0 and 1. Each position represents a power of 2, with the most significant bit (MSB) on the left and the least significant bit (LSB) on the right.
+
+Binary Place Values (Powers of 2):
+- \(2^7 = 128\)
+- \(2^6 = 64\)
+- \(2^5 = 32\)
+- \(2^4 = 16\)
+- \(2^3 = 8\)
+- \(2^2 = 4\)
+- \(2^1 = 2\)
+- \(2^0 = 1\)
+
+### Converting a Decimal IP Address to Binary
+Let's break down the steps using an example IP address: **192.168.32.47**
+
+#### Conversion Process:
+1. **Identify each octet in decimal**: 192, 168, 32, and 47.
+2. **Convert each octet to binary** by comparing it to the powers of 2.
+
+**Example Conversion of Octet 168:**
+- Start with the most significant bit (128) and determine if it fits into 168. If so, write “1” and subtract; if not, write “0.”
+- **Calculation Steps**:
+  - \(168 - 128 = 40\) → **1**
+  - \(40 - 64 = -24\) → **0**
+  - \(40 - 32 = 8\) → **1**
+  - \(8 - 16 = -8\) → **0**
+  - \(8 - 8 = 0\) → **1**
+  - Remaining values (4, 2, 1) all produce a “0.”
+
+- **Binary Result for 168**: `10101000`
+
+#### Complete Conversion
+Using this method, the binary equivalents for each octet in `192.168.32.47` are:
+- **192** → `11000000`
+- **168** → `10101000`
+- **32** → `00100000`
+- **47** → `00101111`
+
+### Final Binary IP Address
+The binary representation of **192.168.32.47** is:
+`11000000.10101000.00100000.00101111`
+
+### Summary
+This process allows for translating any IPv4 address into binary form, facilitating clearer understanding of subnetting, routing, and other essential networking functions that rely on binary IP addressing.
+
+# Subnet Mask Explained
+
+An IP address is divided into **two parts**: the **network part** and the **host part**. The network part identifies the specific network, while the host part identifies individual devices within that network. For a **Class A IP address**, the default subnet mask is **8 bits long** (`255.0.0.0`), which means the first 8 bits of the IP address represent the network, and the remaining 24 bits represent the host.
+
+### The Role of the Subnet Mask
+The **subnet mask**, also a 32-bit number, uses a series of **1s** and **0s** to indicate which part of the IP address is allocated to the network and which to the host. In binary form, **1s** represent the network portion, and **0s** represent the host portion. This division allows computers to differentiate between devices in the same network and those in different networks.
+
+### Determining the Network Using Binary AND
+Computers use **binary AND** operations to calculate the network address. This process involves:
+1. **Converting the IP address and subnet mask to binary.**
+2. **Applying the AND operation** between each corresponding bit of the IP address and subnet mask.
+
+Example:
+- **IP address**: `10.0.0.1` → `00001010.00000000.00000000.00000001`
+- **Subnet mask**: `255.0.0.0` → `11111111.00000000.00000000.00000000`
+
+When we perform a binary AND operation on the two, the network address (or **network number**) is determined. The result is `10.0.0.0`, meaning that any IP starting with `10` falls within the same network range: **10.0.0.0 – 10.255.255.255**.
+
+### Slash Notation
+In addition to dotted decimal format, subnet masks are often represented in **slash notation**. Slash notation includes a slash (`/`) followed by the count of **1s** in the subnet mask, representing the network portion length.
+
+For example:
+- **255.0.0.0** in binary: `11111111.00000000.00000000.00000000`
+- Number of **1s**: 8
+- **Slash notation**: `/8`
+
+Thus, a Class A IP address with a default subnet mask of **255.0.0.0** can be written as `10.0.0.1/8`. This notation is commonly used in IP addressing and subnetting to denote network sizes in a more concise format.
+
+# Classes of IP Addresses
+
+The **TCP/IP protocol suite** defines five **IP address classes**—Class A, B, C, D, and E—each with a specific range of valid IP addresses. These classes are differentiated by the **value of the first octet**, which determines their intended use. The first three classes (A, B, and C) are used for assigning IP addresses to hosts. Class D is reserved for **multicast** purposes, while Class E is designated for **experimental** uses.
+
+### Purpose of IP Address Classes
+The class-based IP addressing system was initially developed to accommodate networks of varying sizes:
+- **Class A**: Designed for a small number of networks with a **very large number of hosts**.
+- **Class C**: Intended for a large number of networks with **smaller numbers of hosts**.
+
+### Overview of IP Address Classes
+Each IP address class determines how many bits are used for the **network** and **host portions**:
+- **Class A**: Uses the first **8 bits** for the network part and the remaining **24 bits** for the host. An IP address like **10.50.120.7** is Class A, with **10** representing the network part. For two devices to be on the same Class A network, they must share the same first octet (e.g., **10.x.x.x**).
+  
+- **Class B**: Uses the first **16 bits** for the network part, and the last **16 bits** for the host. For instance, the IP **172.16.55.13** is a Class B address, where **172.16** is the network part, and **55.13** represents the host.
+  
+- **Class C**: Allocates the first **24 bits** to the network part and the final **8 bits** to the host, allowing for many small networks. 
+
+### Examples of IP Addresses by Class
+1. **10.50.120.7** (Class A) – **10** identifies the network; **50.120.7** identifies the host.
+2. **172.16.55.13** (Class B) – **172.16** is the network part, and **55.13** is the host part.
+
+### Modern Addressing with CIDR
+Although the class-based addressing system is largely **outdated**, replaced by **Classless Inter-Domain Routing (CIDR)**, understanding it is still valuable for foundational networking concepts. CIDR removes the restriction of fixed network portions, allowing for more flexible subnetting.
+
+### Special IP Address Ranges
+Certain IP address ranges are reserved for specific functions:
+- **0.0.0.0/8**: Used to reference the **local network**.
+- **127.0.0.0/8**: Reserved for **loopback addresses**, typically **127.0.0.1**, used for self-testing.
+- **169.254.0.0/16**: Known as **link-local** or **APIPA addresses**, automatically assigned to devices unable to obtain a valid IP from a DHCP server.

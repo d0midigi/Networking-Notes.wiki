@@ -1801,3 +1801,5 @@ What happens if the DNS server doesn't have the record for a specific hostname? 
 
 ### NOTE
 - A **hostname** refers to a network label used to access a specific address, while a **domain name** indicates the website the user is trying to reach.
+
+![image](https://github.com/user-attachments/assets/1dce168a-d6c1-4403-b0eb-dcf96fa94286)

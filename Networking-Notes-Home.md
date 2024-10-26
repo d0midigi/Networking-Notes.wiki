@@ -622,8 +622,6 @@ Port numbers range from **0 to 65535** and are categorized into different groups
 
 - **Dynamic or Private Ports (49152-65535)**: These ports are typically used for private or temporary purposes and can be assigned dynamically by the operating system for applications needing a port for a short time.
 
-### Summary
-
 In summary, ports are essential for enabling applications to communicate effectively over a network. By specifying source and destination port numbers in packet headers, along with IP addresses, TCP and UDP ensure that data is routed to the appropriate applications on each host. The combination of an IP address and a port number, known as a socket, is crucial for establishing connections and enabling seamless communication between devices.
 
 # Transmission Control Protocol (TCP) Explained

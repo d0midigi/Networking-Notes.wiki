@@ -103,7 +103,7 @@ Below shows which protocols reside on which layer of the OSI model. (**Note**: T
 * Data Link -       PPP, HDLC
 * Physical ->       Ethernet
 
-# The TCP/IP Model
+## The TCP/IP Model
 
 The TCP/IP model was created in the 1970s by the **Defense Advanced Research Project Agency (DARPA)** as an open, vendor-neutral, public networking model. Like the OSI model, it describes general guidelines for designing and implementing computer protocols. It consists of four layers: Network Access, Internet, Transport, and Application.
 

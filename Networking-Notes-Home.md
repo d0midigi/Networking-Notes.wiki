@@ -2455,8 +2455,835 @@ Reply from 10.0.0.2: bytes=32 time<1ms TTL=255
 
 This confirms that the host can successfully reach the switch using its IP address.
 
+By following these steps, you can easily configure an IP address on a Cisco switch, enabling management capabilities and network communication. This setup is crucial for network administration and monitoring using various protocols.
+
+# Configure Descriptions
+
+### Adding a Description to an Interface on a Cisco Device
+
+While adding a description to an interface doesn’t affect the device’s functionality, it is helpful for administrative purposes. A description can indicate the purpose of the interface, making it easier to manage and troubleshoot the network. The description can be up to 240 characters long and is locally significant.
+
+#### Steps to Add a Description to an Interface
+
+1. **Enter Interface Configuration Mode**  
+   Use the following command to specify the interface to which you want to add a description:
+   ```plaintext
+   Router(config)#interface g0/0
+   ```
+
+2. **Add the Description**  
+   Assign a description to the interface with the following command:
+   ```plaintext
+   Router(config-if)#description WAN to London
+   ```
+
+#### Verifying the Description
+
+The description appears in the device’s running configuration. You can view it using the `show running-config` command:
+
+**Example Output:**
+```plaintext
+!
+interface GigabitEthernet0/0
+ description WAN to London
+ no ip address
+ duplex auto
+ speed auto
+ shutdown
+!
+interface GigabitEthernet0/1
+ no ip address
+ duplex auto
+ speed auto
+ shutdown
+!
+```
+
+#### Removing the Description
+
+To erase the description, use the `no description` command (or the shortcut `no desc`) within the interface configuration mode:
+
+```plaintext
+Router(config)#int g0/0
+Router(config-if)#no desc
+```
+
+Adding descriptions to interfaces is a best practice that can save time during network audits, troubleshooting, and maintenance.
+
+# The interface range Command
+
+### Configuring Multiple Interfaces with the Same Settings
+
+When multiple interfaces on a Cisco switch need identical settings, the `interface range` command is a convenient way to apply configurations across a specified range of interfaces simultaneously. This method eliminates the need to enter each interface submode separately, saving time and reducing the chance for inconsistencies.
+
+#### Using the `interface range` Command
+
+To apply a description to interfaces FastEthernet 0/4 through FastEthernet 0/8:
+
+1. **Enter Interface Range Mode**  
+   Specify the range of interfaces with the following command:
+   ```plaintext
+   SW1(config)#interface range Fa0/4 - 8
+   ```
+
+2. **Apply the Configuration Command**  
+   Once in interface range mode, enter the configuration command. For example, to add a description to all selected interfaces:
+   ```plaintext
+   SW1(config-if-range)#description END_HOSTS
+   ```
+
+#### Verifying the Configuration
+
+To confirm the applied configuration, use the `show running-config` command. The description will be displayed on each specified interface:
+
+**Example Output:**
+```plaintext
+Building configuration...
+...
+interface FastEthernet0/3
+!
+interface FastEthernet0/4
+ description END_HOSTS
+!
+interface FastEthernet0/5
+ description END_HOSTS
+!
+interface FastEthernet0/6
+ description END_HOSTS
+!
+interface FastEthernet0/7
+ description END_HOSTS
+!
+interface FastEthernet0/8
+ description END_HOSTS
+!
+interface FastEthernet0/9
+!
+```
+
+### Notes
+Using `interface range` can be helpful for:
+- Consistently setting descriptions, VLANs, or speed/duplex configurations across multiple interfaces.
+- Reducing setup time and minimizing errors. 
+
+By grouping similar configurations, `interface range` streamlines the setup process and enhances configuration management.
+
+# Powering on a Cisco Device
+
+### Cisco Device Setup Mode Overview
+
+When powering on a new Cisco device, the **power-on self-test (POST)** is conducted to ensure all hardware components are functioning. Upon a successful POST, the device enters **setup mode**, a configuration wizard for initial setup tasks.
+
+#### Steps in Setup Mode
+
+1. **Entering Setup Mode**  
+   - When prompted, type `yes` to begin the configuration dialog:
+     ```plaintext
+     Would you like to enter the initial configuration dialog? [yes/no]: yes
+     ```
+
+2. **Choosing Setup Type**  
+   - You can choose between basic and extended setup:
+     ```plaintext
+     Would you like to enter basic management setup? [yes/no]: yes
+     ```
+
+3. **Configuring Basic Parameters**  
+   - **Hostname**: Defines the device’s name.
+     ```plaintext
+     Enter host name [Router]: R1
+     ```
+   - **Enable Secret**: Sets an encrypted password for privileged EXEC mode.
+     ```plaintext
+     Enter enable secret: secret
+     ```
+   - **Enable Password**: For older versions or alternative boot images.
+     ```plaintext
+     Enter enable password: cisco
+     ```
+   - **VTY Password**: Protects access to the device over the network.
+     ```plaintext
+     Enter virtual terminal password: cisco
+     ```
+
+4. **Interface and IP Configuration**  
+   - Select an interface for management, then configure an IP address:
+     ```plaintext
+     Enter interface name used to connect to the management network from the above interface summary: GigabitEthernet0/2
+     Configure IP on this interface? [yes]: yes
+     IP address for this interface: 192.168.0.1
+     Subnet mask for this interface [255.255.255.0] :
+     ```
+
+5. **Saving Configuration**  
+   - Choose whether to save the configuration to NVRAM:
+     ```plaintext
+     Enter your selection [2]: 2
+     ```
+
+#### Generated Configuration
+
+Setup mode generates a configuration similar to:
+```plaintext
+hostname R1
+enable secret 5 $1$mERr$5jbOD5lHVUWxAAsNOD6eO/
+enable password cisco
+line vty 0 4
+password cisco
+interface Vlan1
+ shutdown
+ no ip address
+interface GigabitEthernet0/2
+ no shutdown
+ ip address 192.168.0.1 255.255.255.0
+```
+
+### Exiting Setup Mode
+
+To exit setup mode:
+- **Without Saving**: Press `CTRL+C`.
+- **Saving Changes**: Choose option `2` to save to NVRAM.
+
+#### Quick Tips:
+- **To Access Setup Mode Anytime**: Enter `setup` in privileged mode.
+- **Setup Mode Limitations**: Helpful for beginners, but most experienced users configure devices directly in IOS CLI for more flexibility and control.
+
+# Half Duplex vs. Full Duplex
+
+In telecommunications, **duplex communication** enables two devices to communicate in both directions. Ethernet environments support two types of duplex modes:
+
+### Types of Duplex Communication in Ethernet
+
+1. **Half-Duplex**
+   - **Operation**: Allows data transmission in one direction at a time. This means a device can either send or receive data, but not simultaneously.
+   - **Use Case**: Half-duplex is typical for **hubs**, which helps prevent data collisions by ensuring only one device can transmit at a time.
+   - **Current Relevance**: With modern LANs largely using switches, half-duplex has become less common as hubs are rarely used.
+
+2. **Full-Duplex**
+   - **Operation**: Enables devices to send and receive data simultaneously on the same port, eliminating collisions.
+   - **Requirements**: Both the **host’s NIC** and the **switch port** must support full-duplex. It uses two wire pairs, compared to a single wire pair in half-duplex.
+   - **Common Use**: Full-duplex mode is the preferred setting for modern network links, especially between hosts and switches or switch-to-switch links.
+
+![image](https://github.com/user-attachments/assets/44c734b2-762a-45c4-8ca7-3fc4439bbda2)
+
+
+### Duplex Settings in Ethernet Networks
+
+- **Switches and Hubs**: 
+   - When connecting to a hub, the port should be set to **half-duplex** to avoid duplex mismatches, which can reduce performance. 
+   - For connections involving switches or direct host connections, **full-duplex** should be used for optimal performance.
+
+- **Setting Duplex in Windows**:
+   - Duplex settings for a network adapter in Windows can be adjusted in the network adapter's **Properties** window, allowing users to switch between half-duplex, full-duplex, or automatic negotiation based on network needs.
+
+![image](https://github.com/user-attachments/assets/3d72cc37-9c93-4b61-afe2-4b98f3ae933a)
+
+## Configuring Speed and Duplex
+
+By default, **Cisco switches** auto-negotiate both speed and duplex settings, which helps devices on a network agree on optimal transmission parameters. Most modern network adapters, including switches, routers, and workstations, support auto-negotiation.
+
+### Auto-Negotiation Process
+
+- **Speed and Duplex Agreement**: When two devices connect, they negotiate and settle on compatible speed and duplex settings.
+- **Example**: 
+
+![image](https://github.com/user-attachments/assets/a06f4241-af05-4fc8-8162-74c9b97231d6)
+
+  - If a switch connects to a **hub** (which only supports half-duplex), they negotiate to **100 Mbps and half-duplex**.
+  - When a switch connects to a **workstation** capable of 100 Mbps full-duplex, they agree to use **100 Mbps and full-duplex**.
+
+### Verifying Speed and Duplex Settings
+
+The **`show interface`** command displays the current speed and duplex settings of switch ports. Here’s an example output for two interfaces, Fa0/1 and Fa0/2:
+
+```plaintext
+SW1#show interface Fa0/1
+FastEthernet0/1 is up, line protocol is up (connected)
+...
+Half-duplex, 100Mb/s
+
+SW1#show int fa0/2
+FastEthernet0/2 is up, line protocol is up (connected)
+...
+Full-duplex, 100Mb/s
+```
+
+In this case, **Fa0/1** uses half-duplex at 100 Mbps, while **Fa0/2** operates in full-duplex at 100 Mbps.
+
+### Best Practices for Speed and Duplex Settings
+
+1. **Auto-Negotiation Consistency**: Ideally, both ends of a link should have auto-negotiation either enabled or disabled. Mismatched settings can cause duplex mismatches, leading to degraded performance.
+2. **Manual Configuration**: If needed, set speed and duplex manually using the following commands in interface mode:
+   ```plaintext
+   SW1(config)#int Fa0/3
+   SW1(config-if)#speed 100
+   SW1(config-if)#duplex full
+   ```
+
+### Default Duplex Settings Based on Speed
+
+When auto-negotiation is **disabled** or **partially functioning**, defaults depend on speed:
+- **Unknown Speed**: Defaults to 10 Mbps and half-duplex.
+- **Detected Speed**: 
+  - 10 or 100 Mbps defaults to half-duplex.
+  - 1,000 Mbps or higher defaults to full-duplex.
+
+# Cisco LLDP (Link Layer Discovery Protocol)
+
+**Link Layer Discovery Protocol (LLDP)** is a vendor-neutral protocol used for network devices to advertise their identities and capabilities and to discover neighbors on the local network. Unlike Cisco's **Cisco Discovery Protocol (CDP)**, LLDP is compatible across different vendors, which makes it a preferred option in multi-vendor environments. LLDP is defined in the IEEE 802.1AB standard.
+
+### Enabling and Using LLDP
+
+On **Cisco devices**, LLDP is **disabled by default**. To enable it globally:
+
+```plaintext
+R1(config)#lldp run
+```
+
+#### Displaying LLDP Neighbor Information
+
+- **Basic Neighbor Info**: 
+  - Use **`show lldp neighbors`** to list neighboring devices.
+  - Example output:
+    ```plaintext
+    R1#show lldp neighbors
+    Device ID           Local Intf     Hold-time  Capability      Port ID
+    R2                  Gig0/0         120        R               Gig0/0
+    ```
+
+  **Fields**:
+  - **Device ID**: Hostname of the neighbor device.
+  - **Local Intf**: Local interface where the neighbor is connected.
+  - **Hold-time**: Duration before the information is discarded.
+  - **Capability**: Type of device (e.g., R for Router).
+  - **Port ID**: Neighbor's interface ID.
+
+- **Detailed Neighbor Info**:
+  - Use **`show lldp neighbors detail`** for in-depth information.
+  - Example output:
+    ```plaintext
+    R1#show lldp neighbors detail
+    System Name: R2
+    System Description: Cisco IOS Software, Version 15.1(4)M4
+    Port id: Gig0/0
+    System Capabilities: R
+    ```
+
+- **Information about a Specific Neighbor**:
+  - Use **`show lldp entry DEVICE_ID`** to focus on one neighbor.
+
+#### Global LLDP Status
+
+To see whether LLDP is active, update intervals, hold times, and initialization delays:
+
+```plaintext
+R2#show lldp
+Global LLDP Information:
+Status: ACTIVE
+LLDP advertisements are sent every 30 seconds
+LLDP hold time advertised is 120 seconds
+LLDP interface reinitialisation delay is 2 seconds
+```
+
+### Configuring LLDP on Specific Interfaces
+
+You can control LLDP settings on a per-interface basis:
+- **Disable LLDP Transmission**:
+  ```plaintext
+  R1(config-if)#no lldp transmit
+  ```
+- **Disable LLDP Reception**:
+  ```plaintext
+  R1(config-if)#no lldp receive
+  ```
+
+This flexibility allows you to tailor LLDP operations, enabling communication on some interfaces while disabling it on others for security or operational reasons.
+
+# Cisco Discovery Protocol (CDP) Overview
+
+**Cisco Discovery Protocol (CDP)** is a proprietary protocol created by Cisco to discover and share information about neighboring Cisco devices directly connected to a network. With CDP, administrators can gather critical information about connected Cisco hardware, including device model, software version, and protocol addresses. This helps with network troubleshooting, mapping, and documentation.
+
+### How CDP Works
+
+Cisco devices send out CDP messages through each of their interfaces. These messages include data such as the device hostname, hardware model, network addresses, IOS version, and more. To view neighboring device information, the **`show cdp neighbors`** command is used:
+
+```plaintext
+Floor1#show cdp neighbors
+Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge
+                 S - Switch, H - Host, I - IGMP, r - Repeater, P - Phone
+Device ID        Local Intrfce    Holdtme    Capability    Platform    Port ID
+Switch           Gig 0/0          166        S            2960        Fas 0/1
+```
+
+### CDP Output Fields
+
+- **Device ID**: Hostname of the connected device, in this case, “Switch.”
+- **Local Interface**: The local interface receiving CDP messages, here “Gig 0/0.”
+- **Holdtime**: Time in seconds that the local device will retain the CDP information without further CDP updates.
+- **Capability**: The neighbor’s function. “S” denotes a switch; “R” would indicate a router.
+- **Platform**: The neighbor’s model, here a Cisco 2960 switch.
+- **Port ID**: The neighbor’s interface through which the CDP message was sent, “Fa0/1” in this example.
+
+### Viewing Detailed Neighbor Information
+
+For more comprehensive details, such as IOS version and duplex settings, use the **`show cdp neighbors detail`** command:
+
+```plaintext
+Floor1#show cdp neighbors detail
+Device ID: Switch
+Entry address(es):
+Platform: Cisco 2960, Capabilities: Switch
+Interface: GigabitEthernet0/0, Port ID (outgoing port): FastEthernet0/1
+Holdtime: 126
+Version :
+Cisco IOS Software, C2960 Software (C2960-LANBASE-M), Version 12.2(25)FX
+Duplex: full
+```
+
+### Note
+
+For a vendor-neutral alternative, IEEE has developed the **Link Layer Discovery Protocol (LLDP)**, which operates similarly to CDP but is compatible across different manufacturers.
+
+# Cisco IOS show Command
+
+The **`show`** command in Cisco IOS is a powerful diagnostic tool that allows you to display various configurations, statistics, and operational states on a Cisco device. It’s available in **enable mode** and has many parameters to retrieve specific information, which is helpful for network monitoring, troubleshooting, and configuration management.
+
+To see available options for the **`show`** command, use:
+
+```plaintext
+Floor1#show ?
+aaa                 Show AAA values
+access-lists        List access lists
+arp                 Arp table
+cdp                 CDP information
+class-map           Show QoS Class Map
+clock               Display the system clock
+...
+version             System hardware and software status
+vlan-switch         VTP VLAN status
+vtp                 Configure VLAN database
+```
+
+### Commonly Used `show` Commands
+
+1. **`show running-config`** – Displays the current (running) configuration on the device, which includes all active settings.
+2. **`show startup-config`** – Shows the configuration stored in NVRAM, which loads when the device boots.
+3. **`show ip interface brief`** – Provides a summary of all interfaces, including IP addresses and operational status, which is helpful for quickly checking interface health.
+4. **`show history`** – Lists recently used commands from the command history buffer.
+5. **`show interface INTERFACE`** – Displays detailed status and configuration for a specific interface, such as speed, duplex, errors, and packets sent and received.
+6. **`show version`** – Shows detailed device information, including the IOS version, device model, available memory, and uptime since the last reboot. 
+
+These **`show`** commands provide a snapshot of device operation and are essential for efficient network troubleshooting and configuration analysis.
+
+# show interfaces status Command
+
+The **`show interfaces TYPE`** command on a Cisco switch provides detailed information about the specified interface. This command can be used to verify the operational status, error counters, and traffic statistics, which are essential for monitoring and troubleshooting network issues.
+
+Here’s a breakdown of the key details provided in the command’s output:
+
+1. **`FastEthernet0/1 is up, line protocol is up (connected)`**  
+   - Indicates that the physical interface is functioning correctly (up) and the data link layer protocol is also active. This status confirms that the port is connected and operational.
+
+2. **`Hardware is Lance, address is 0040.0b21.0b01`**  
+   - Shows the hardware type (Lance chipset) and the MAC address (0040.0b21.0b01) assigned to the port.
+
+3. **`BW 100000 Kbit, DLY 1000 usec`**  
+   - Indicates the port’s bandwidth (100,000 Kbps or 100 Mbps) and delay (1,000 microseconds).
+
+4. **`Full-duplex, 100Mb/s`**  
+   - Shows that the port is set to full-duplex mode and operates at a speed of 100 Mbps.
+
+5. **`956 packets input, 193351 bytes, 0 no buffer`**  
+   - Indicates the total number of packets (956) and total data volume (193,351 bytes) received by the port. "0 no buffer" means no packets were dropped due to lack of buffer space.
+
+6. **`Received 956 broadcasts`**  
+   - Displays the count of broadcast packets received, which could be useful for identifying excessive broadcast traffic.
+
+7. **`0 input errors, 0 CRC, 0 frame…`**  
+   - Shows the total input errors. The lack of CRC (Cyclic Redundancy Check) errors, frame errors, and other error types indicates that no received packets had transmission issues.
+
+8. **`2357 packets output, 263570 bytes, 0 underruns`**  
+   - Displays the number (2,357) and size (263,570 bytes) of packets sent by the port. "0 underruns" indicates that no packets were dropped while transmitting.
+
+9. **`0 output errors, 0 collisions`**  
+   - Shows that no packets encountered errors during transmission, and there were no Ethernet collisions.
+
+# Interface Status Codes
+
+The **interface status codes** on a Cisco router or switch provide quick insight into whether an interface is operational. By using the **`show interface TYPE`** command, you can view these status codes to understand the current state of the interface. 
+
+Here’s how to interpret the first line in the output of this command:
+
+1. **Line Status (Layer 1)**  
+   - This is the first part of the output, such as **`FastEthernet0/1 is up`**, which indicates that the physical Layer 1 of the interface is working. If this shows **`down`**, the interface is either administratively down or has no physical connection.
+
+2. **Protocol Status (Layer 2)**  
+   - The second part, **`line protocol is up`**, indicates that Layer 2 is operational. If Layer 1 is down, Layer 2 will also be down.
+
+3. **Interface State**  
+   - The word **`connected`** at the end signifies that both Layer 1 and Layer 2 are operational. 
+
+**Possible Status Combinations:**
+
+- **Up / Up (connected)** – The interface is fully operational.
+- **Down / Down** – Physical connection is down; Layer 1 and Layer 2 are not working.
+- **Administratively Down / Down** – The interface has been manually shut down.
+
+![image](https://github.com/user-attachments/assets/ac11e3dd-3340-4f80-bf97-f74ce8a55db4)
+  
+Only interfaces with an **Up / Up** status are capable of forwarding or receiving frames, which is crucial for active data transmission.
+
+# The show version [sh ver] Command
+
+The **`show version`** command in exec mode provides vital information about a Cisco device, including:
+
+- The IOS version currently running
+- The total number of interfaces available
+- The model of the device
+- The last reboot time
+- The amount of memory available
+
+Here’s an example output from a Cisco Catalyst 2960 series switch:
+
+```
+SW1#show version
+Cisco IOS Software, C2960 Software (C2960-LANBASEK9-M), Version 15.0(2)SE4, RELEASE SOFTWARE (fc1)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2013 by Cisco Systems, Inc.
+Compiled Wed 26-Jun-13 02:49 by mnguyen
+
+ROM: Bootstrap program is C2960 boot loader
+BOOTLDR: C2960 Boot Loader (C2960-HBOOT-M) Version 12.2(25r)FX, RELEASE SOFTWARE (fc4)
+
+Switch uptime is 39 minutes
+System returned to ROM by power-on
+System image file is "flash:c2960-lanbasek9-mz.150-2.SE4.bin"
+
+This product contains cryptographic features and is subject to United
+....
+
+cisco WS-C2960-24TT-L (PowerPC405) processor (revision B0) with 65536K bytes of memory.
+Processor board ID FOC1010X104
+Last reset from power-on
+1 Virtual Ethernet interface
+24 FastEthernet interfaces
+2 Gigabit Ethernet interfaces
+The password-recovery mechanism is enabled.
+
+64K bytes of flash-simulated non-volatile configuration memory.
+Base ethernet MAC Address: 00:17:59:A7:51:80
+Motherboard assembly number: 73-10390-03
+Power supply part number: 341-0097-02
+Motherboard serial number: FOC10093R12
+Power supply serial number: AZS1007032H
+Model revision number: B0
+Motherboard revision number: B0
+Model number: WS-C2960-24TT-L
+System serial number: FOC1010X104
+Top Assembly Part Number: 800-27221-02
+Top Assembly Revision Number: A0
+Version ID: V02
+CLEI Code Number: COM3L00BRA
+Hardware Board Revision Number: 0x01
+
+Switch Ports Model SW Version SW Image
+------ ----- ----- ---------- ----------
+* 1 26 WS-C2960-24TT-L 15.0(2)SE4 C2960-LANBASEK9-M
+
+Configuration register is 0xF
+```
+
+### Key Information Explained:
+
+- **Version 15.0(2)SE4**: Indicates the IOS version the device is running.
+- **Switch uptime is 39 minutes**: Shows how long the device has been operational since its last reboot.
+- **System returned to ROM by power-on**: Details the reason for the last reload of the device (e.g., power cycling).
+- **System image file is "flash:c2960-lanbasek9-mz.150-2.SE4.bin"**: Specifies the IOS image file currently in use.
+- **cisco WS-C2960-24TT-L (PowerPC405) processor**: Describes the type of CPU used in the device.
+- **24 FastEthernet interfaces, 2 Gigabit Ethernet interfaces**: Lists the physical interfaces available on the device.
+- **Configuration register is 0xF**: Indicates the configuration register setting, which determines how the device loads its IOS software and configuration files.
+
+# Types of Memory on a Cisco Device
+
+### Types of Memory on a Cisco Device
+
+Cisco devices typically utilize four types of memory, each serving distinct purposes:
+
+1. **ROM (Read-Only Memory)**: 
+   - Stores the bootstrap program, which is essential for initializing the boot process.
+   - This memory is read-only, meaning it cannot be modified.
+
+2. **RAM (Random Access Memory)**: 
+   - Holds the running configuration and routing tables of the device.
+   - The data in RAM is volatile, so it is lost when the device is restarted.
+
+3. **Flash Memory**: 
+   - Used to store IOS software images and can also hold other files, such as backup configuration files.
+   - Unlike RAM, flash memory retains its content even after the device is powered down.
+
+4. **NVRAM (Nonvolatile RAM)**: 
+   - Typically used to store the startup configuration file.
+   - NVRAM retains its content through power cycles, ensuring that the configuration is preserved when the device is turned off or restarted.
+
+# IOS Boot Sequence
+
+### IOS Boot Sequence
+
+The IOS boot sequence is the series of steps that occur when a Cisco IOS device is powered on. Initially, the device performs a power-on self-test (POST) to verify its hardware components and determine which IOS image to load. The process includes the following steps:
+
+1. **Power-On Self-Test (POST)**: The device executes the POST to identify and confirm the functionality of its hardware components.
+
+2. **Loading the Bootstrap Program**: If the POST is successful, the bootstrap program is transferred from ROM to RAM.
+
+3. **Selecting and Loading the IOS Image**: The bootstrap program selects the appropriate IOS image from flash memory and loads it into RAM.
+
+4. **Loading the Startup Configuration**: IOS locates the startup configuration file, typically stored in NVRAM, and loads it into RAM as the running configuration.
+
+This sequence ensures that the device is properly initialized and configured to operate effectively.
+
+# How to Reset a Cisco Router or Switch to Factory Default
+
+### Handling Forgotten Login Credentials on Cisco Routers or Switches
+
+If you forget the login credentials for your Cisco routers or switches, you have two primary options: perform a factory reset or execute a password recovery procedure. While a factory reset clears the existing configuration, password recovery allows you to retain the current settings while resetting the login credentials. Below are the steps for both methods.
+
+#### Factory Reset on Cisco Router or Switch IOS
+
+To reset a Cisco router or switch to its factory defaults, follow these steps:
+
+1. **Set a Hostname**:
+   - Enter global configuration mode and set a hostname for verification after the reset.
+     ```
+     Router(config)#hostname Router1
+     ```
+
+2. **Verify the Configuration**:
+   - Use the command to confirm the current configuration.
+     ```
+     Router1#show running-config
+     ```
+
+3. **Save the Configuration**:
+   - Save the running configuration to the startup configuration.
+     ```
+     Router1#copy running-config startup-config
+     Router1#write
+     ```
+
+4. **Erase NVRAM**:
+   - To reset the router to factory defaults, erase the NVRAM, which stores the configuration files.
+     ```
+     Router1#write erase
+     Erasing the nvram filesystem will remove all configuration files!
+     Continue? [confirm] y
+     ```
+
+5. **Reload the Router**:
+   - Reload the router to complete the factory reset. The startup wizard or initial system configuration dialog will appear.
+     ```
+     Router1#reload
+     ```
+
+6. **Verify Factory Reset**:
+   - Check that the router is reset by confirming that the hostname is reverted to default.
+     ```
+     Router#show running-config
+     ```
+
+#### Password Recovery on Cisco IOS
+
+To recover a forgotten enable password or enable secret while retaining the existing configuration, follow these steps:
+
+1. **Power On the Router**:
+   - Start the router.
+
+2. **Enter ROMMON Mode**:
+   - While the router is initializing, press the break sequence (Ctrl + Break) to access the ROMMON prompt.
+
+3. **Ignore Startup Configuration**:
+   - Use the following command to ignore the startup configuration and reset the router.
+     ```
+     rommon 1 > confreg 0x2142
+     rommon 2 > reset
+     ```
+
+4. **Bypass Password Prompt**:
+   - After rebooting, the router will not prompt for the enable password and will enter the setup wizard or initial configuration dialog.
+
+5. **Set a New Enable Password**:
+   - Although the startup configuration remains intact, you can set a new enable secret in global configuration mode.
+     ```
+     Router(config)#enable secret cisco12345
+     ```
+
+6. **Restore Configuration Register**:
+   - Set the configuration register back to its default setting to ensure normal booting on the next restart.
+     ```
+     Router(config)#config-register 0x2102
+     ```
+
+7. **Save the Configuration**:
+   - Save the changes to merge the new enable password with the existing startup configuration.
+     ```
+     Router#copy running-config startup-config
+     ```
+
+8. **Reboot the Router**:
+   - Reload the router and confirm that the new secret password is active.
+     ```
+     Router#reload
+     ```
+
+By following these procedures, you can effectively manage forgotten credentials while preserving your configuration settings on Cisco routers and switches.
+
+# Cisco IOS Files Explained
+
+### File Systems on Cisco Devices
+
+Cisco devices utilize integrated flash memory to store IOS software images and other files, such as backup configuration files. The startup configuration is stored in NVRAM (Non-Volatile Random Access Memory). Each memory device on a Cisco device is associated with a file system called the IOS File System (IFS). You can list the available file systems by using the `show file systems` command in EXEC mode:
+
+```
+R1#show file systems
+File Systems:
+
+       Size(b)       Free(b)      Type  Flags  Prefixes
+*    255744000     221896413      disk     rw  flash0: flash:#
+        262136        255005     nvram     rw  nvram:
+```
+
+In this output, you can see two file systems available on the device. Here’s a brief explanation of each field:
+
+- **Size(b)**: Total memory in the file system (in bytes).
+- **Free(b)**: Available free memory in the file system (in bytes).
+- **Type**: Type of the file system, where `disk` refers to flash memory and `nvram` refers to NVRAM.
+- **Flags**: File system permissions, where `rw` indicates that the file system is read/write.
+- **Prefixes**: File system aliases.
+
+### Viewing Contents of Flash Memory
+
+The IOS image is a crucial file loaded into RAM when the device boots up. This file is typically stored in flash memory, which retains its contents even when the device is powered off or rebooted. To view the contents of the flash memory, you can use the `show flash:` command:
+
+```
+R2#show flash:
+
+System flash directory:
+File  Length   Name/status
+  3   33591768 c1900-universalk9-mz.SPA.151-4.M4.bin
+  2   28282    sigdef-category.xml
+  1   227537   sigdef-default.xml
+[33847587 bytes used, 221896413 available, 255744000 total]
+249856K bytes of processor board System flash (Read/Write)
+```
+
+In this output:
+
+- The file `c1900-universalk9-mz.SPA.151-4.M4.bin` is the IOS image for the Cisco 1900 Integrated Services Router series.
+- The other two files, `sigdef-category.xml` and `sigdef-default.xml`, are used for encryption purposes.
+
+This information is essential for managing the device's operation and ensuring the correct IOS version is loaded during boot-up.
+
+# Backing Up IOS Configurations
+
+### Backing Up and Restoring IOS Configuration
+
+It's essential to maintain a backup of your IOS device's configuration. Typically, IOS configurations are backed up to a TFTP (Trivial File Transfer Protocol) server using the `copy` command. You can back up both the startup and running configurations of your device. The `copy` command takes two parameters: the source (from location) and the destination (to location).
+
+### Setting Up a TFTP Server
+
+To back up your configurations to a TFTP server, you need to set up the server first. You can use simulation tools like Packet Tracer to create your network topology. Here’s how to set up a TFTP server:
+
+1. Add a server to your topology.
+2. Assign it an IP address.
+3. Enable the TFTP service on the server.
+
+![image](https://github.com/user-attachments/assets/0e3aff27-2cf8-422b-ab0f-76a8aceddbd2)
+
+
+### Backing Up the Running Configuration
+
+To back up the running configuration to a TFTP server, you can use the following command:
+
+```plaintext
+R1#copy running-config tftp:
+Address or name of remote host []? 192.168.0.10
+Destination filename [R1-confg]?
+```
+
+After entering the command, you will see output similar to:
+
+```plaintext
+Writing running-config...!!
+[OK - 561 bytes]
+
+561 bytes copied in 0.001 secs (561000 bytes/sec)
+```
+
+In this command:
+- **Source**: The first parameter (`running-config`) is the current running configuration.
+- **Destination**: The second parameter (`tftp:`) specifies the remote TFTP server.
+
+![image](https://github.com/user-attachments/assets/203cbe46-cb89-4a9a-a5ea-45e27ec4eae7)
+
+
+### Restoring the Configuration
+
+To restore the configuration, you simply switch the order of the parameters in the command. Use the following command to copy from the TFTP server to the running configuration:
+
+```plaintext
+R1#copy tftp: running-config
+Address or name of remote host []? 192.168.0.10
+Source filename []? R1-confg
+Destination filename [running-config]? 
+```
+
+The output will look like this:
+
+```plaintext
+Accessing tftp://192.168.0.10/R1-confg...
+Loading R1-confg from 192.168.0.10: !
+[OK - 561 bytes]
+
+561 bytes copied in 0 secs
+```
+
+**Important Notes**:
+- When restoring, you need to specify the filename along with the IP address of the TFTP server.
+- Ensure that the TFTP server is reachable from your IOS device for the backup and restore processes to work correctly.
+
+By following these steps, you can efficiently back up and restore your IOS device configurations, ensuring that you have a reliable recovery option if needed.
+
+# FTP & TFTP Explained
+
+### FTP (File Transfer Protocol)
+
+**Overview:**
+FTP (File Transfer Protocol) is a network protocol designed for transferring files between computers over a TCP network. It operates on a client-server architecture, meaning users need an FTP client installed to connect to an FTP server on a remote machine. Once the FTP connection is established, users can upload and download files.
+
+**How FTP Works:**
+1. A user initiates a file transfer from Host A to the FTP server using an FTP client application, such as FileZilla.
+2. Upon connection, if the anonymous authentication method is used, the user won’t be prompted for a password.
+3. The user can then manage files on the FTP server through a graphical interface, transferring files as needed.
+
+**Key Points:**
+- **Ports Used:** FTP uses two TCP ports: 
+  - Port **20** for data transfer.
+  - Port **21** for sending control commands.
+- **Security:** FTP supports authentication; however, like Telnet, it transmits all data—including usernames and passwords—in clear text, making it less secure.
+
 ---
 
-### Conclusion
+### TFTP (Trivial File Transfer Protocol)
 
-By following these steps, you can easily configure an IP address on a Cisco switch, enabling management capabilities and network communication. This setup is crucial for network administration and monitoring using various protocols.
+**Overview:**
+TFTP (Trivial File Transfer Protocol) is a simpler version of FTP, designed for transferring files between devices. It lacks many of the advanced features found in FTP but requires fewer resources, making it lightweight.
+
+**How TFTP Works:**
+1. A user wants to transfer files from Host A to a Cisco router (R1) that has a TFTP server running.
+2. The user starts a TFTP client program and initiates the file transfer to the router.
+
+**Key Points:**
+- **Authentication:** TFTP does not support user authentication, making it less secure than FTP. All data is sent in clear text.
+- **Port Used:** TFTP uses **UDP port 69** for communication.
+- **Usage:** Despite its simplicity, TFTP is still useful for tasks such as saving and restoring router configurations or backing up IOS images.
+
+Both FTP and TFTP are valuable for file transfers in different scenarios, with FTP offering more features and TFTP being favored for its simplicity and efficiency in specific use cases.

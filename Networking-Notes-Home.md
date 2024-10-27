@@ -3287,3 +3287,861 @@ TFTP (Trivial File Transfer Protocol) is a simpler version of FTP, designed for 
 - **Usage:** Despite its simplicity, TFTP is still useful for tasks such as saving and restoring router configurations or backing up IOS images.
 
 Both FTP and TFTP are valuable for file transfers in different scenarios, with FTP offering more features and TFTP being favored for its simplicity and efficiency in specific use cases.
+
+# Copying Files with FTP
+
+Cisco IOS includes a built-in File Transfer Protocol (FTP) client, which allows for transferring files such as images and configurations to and from the device. Unlike Trivial File Transfer Protocol (TFTP), FTP offers authentication capabilities, so a valid username and password must be provided.
+
+### Steps for FTP Transfers on Cisco Devices
+
+1. **Set Up FTP Credentials**: Configure the Cisco device with the FTP server’s username and password by entering global configuration mode and using the commands:
+   ```shell
+   ip ftp username USERNAME
+   ip ftp password PASSWORD
+   ```
+   Replace `USERNAME` and `PASSWORD` with the credentials created on the FTP server.
+
+2. **Initiate the File Transfer**: Use the command `copy ftp flash` in EXEC mode to initiate the transfer and follow the prompts provided by the system.
+
+### Example: Transferring an Image File from FTP to a Cisco Switch
+
+To transfer an image file from an FTP server to a Cisco switch, use the following commands:
+
+```shell
+SW1(config)# ip ftp username tuna
+SW1(config)# ip ftp password peyo
+SW1(config)# end
+SW1#
+```
+
+After setting up the FTP credentials, begin the file transfer:
+
+```shell
+SW1# copy ftp flash
+Address or name of remote host []? 10.0.0.100
+Source filename []? c2960-lanbasek9-mz.150-2.SE4.bin
+Destination filename [c2960-lanbasek9-mz.150-2.SE4.bin]? 
+```
+
+The device will access the file and begin the transfer:
+```shell
+Accessing ftp://10.0.0.100/c2960-lanbasek9-mz.150-2.SE4.bin...
+[OK - 4670455 bytes]
+
+4670455 bytes copied in 10.02 secs (37473 bytes/sec)
+```
+
+### Verifying the File Transfer
+
+To confirm the file has been successfully transferred, use the `show flash:` command:
+
+```shell
+SW1# show flash:
+Directory of flash:/
+
+    1  -rw-     4414921            c2960-lanbase-mz.122-25.FX.bin
+    4  -rw-     4670455            c2960-lanbasek9-mz.150-2.SE4.bin
+    2  -rw-        1052            config.text
+```
+
+### Example: Backing Up the Startup Configuration to FTP
+
+You can also back up the startup configuration of a switch to an FTP server. Here’s how:
+
+```shell
+SW1# copy startup-config ftp
+Address or name of remote host []? 10.0.0.100
+Destination filename [SW1-confg]? 
+```
+
+The system will indicate the file transfer status:
+
+```shell
+Writing startup-config...
+[OK - 1052 bytes]
+
+1052 bytes copied in 0.09 secs (11000 bytes/sec)
+```
+
+The free space on the device’s memory will also be displayed. This method ensures secure file transfers with authentication, providing a robust option for managing IOS images and configurations.
+
+# How to Upgrade IOS
+
+Before upgrading Cisco IOS, first download the latest version from Cisco's official site:
+
+1. **Obtain the IOS Image**: Log in to [Cisco's software download page](https://software.cisco.com/) and navigate to your device model. Download the latest IOS version available, which will be in the form of an image file.
+
+2. **Transfer the Image to the Device**: To update the IOS on a Cisco Catalyst 2960 via TFTP, start by copying the image file to a TFTP server that is accessible from the switch. The TFTP server should be properly set up and reachable by the switch’s IP address.
+
+### Steps to Upgrade via TFTP
+
+#### Step 1: Initiate the Transfer to Flash Memory
+
+On the switch, issue the `copy` command to begin transferring the file from the TFTP server to the switch's flash memory:
+
+```shell
+SW1# copy tftp flash
+Address or name of remote host []? 10.0.0.100
+Source filename []? c2960-lanbasek9-mz.150-2.SE4.bin
+Destination filename [c2960-lanbasek9-mz.150-2.SE4.bin]?
+```
+
+![image](https://github.com/user-attachments/assets/792d7b5b-48ed-4c0a-a50f-604c6cf9c4c5)
+
+
+Once prompted, enter the TFTP server's IP address and the exact filename of the IOS image. The switch will then access the file and begin transferring:
+
+```shell
+Accessing tftp://10.0.0.100/c2960-lanbasek9-mz.150-2.SE4.bin...
+[OK - 4670455 bytes]
+```
+
+#### Step 2: Verify the Transfer
+
+Use the `show flash:` command to ensure that the image file has been copied successfully to the flash memory:
+
+```shell
+SW1# show flash:
+Directory of flash:/
+
+    1  -rw-     4414921            c2960-lanbase-mz.122-25.FX.bin
+    3  -rw-     4670455            c2960-lanbasek9-mz.150-2.SE4.bin
+    2  -rw-        1052            config.text
+```
+
+#### Step 3: Configure the New IOS to Load on Boot
+
+Next, tell the switch to load the new IOS image upon reboot by specifying it with the `boot system` command:
+
+```shell
+SW1(config)# boot system flash:/c2960-lanbasek9-mz.150-2.SE4.bin
+```
+
+#### Step 4: Save the Configuration and Reload the Device
+
+Finally, save your configuration and reload the switch:
+
+```shell
+SW1# write memory
+SW1# reload
+Proceed with reload? [confirm]
+```
+
+Upon reboot, the switch will start using the new IOS image. Confirm the update by running the `show version` command:
+
+```shell
+SW1# show version
+Cisco IOS Software, C2960 Software (C2960-LANBASEK9-M), Version 15.0(2)SE4, RELEASE SOFTWARE (fc1)
+Technical Support: http://www.cisco.com/techsupport
+```
+
+This process ensures the switch loads the updated IOS version, enabling new features and potential security fixes.
+
+# Cisco more Command
+
+The IOS `more` command is used to display the contents of a text file, functioning similarly to the `more` command in Linux. It allows you to view files stored on the device, making it particularly useful for accessing configuration files or backup configurations.
+
+### Example Usage
+
+For instance, to view the startup configuration stored in NVRAM, you would use the following command:
+
+```shell
+R1# more nvram:startup-config
+Using 648 bytes
+!
+version 16.6.4
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname R1
+....
+```
+
+In this example, the `more` command displays the startup configuration file, which is stored in NVRAM by default.
+
+### Filtering Output
+
+You can also filter the output of the `more` command, similar to how you would with a `show` command. For example, if you want to display only the lines containing the word "interface," you can use:
+
+```shell
+Router# more nvram:startup-config | include interface
+interface GigabitEthernet0/0/0
+interface GigabitEthernet0/0/1
+interface GigabitEthernet0/0/2
+interface Vlan1
+```
+
+In this case, the output is filtered to show only those lines that include the term "interface," making it easier to find specific information within the configuration file.
+
+# Erasing Configuration Files
+
+In certain situations, you may need to reset a Cisco IOS device by removing the existing configuration and restoring it to factory settings. To accomplish this, access the device either through the console or over the network, and then issue one of the following commands (note that not all commands are available on every Cisco device):
+
+- `write erase`
+- `erase nvram:`
+- `erase startup-config`
+
+### Steps to Erase Configuration
+
+Once you execute any of the commands above, you'll need to reload the device to complete the process. Here’s a step-by-step example:
+
+1. **Erase the Configuration:**
+
+   ```shell
+   R1# write erase
+   Erasing the nvram filesystem will remove all configuration files! Continue? [confirm]
+   [OK]
+   Erase of nvram: complete
+   %SYS-7-NV_BLOCK_INIT: Initialized the geometry of nvram
+   ```
+
+   In this example, the `write erase` command is used to delete the current configuration stored in NVRAM. You will be prompted to confirm the action, as this will permanently remove all configuration files.
+
+2. **Reload the Device:**
+
+   After erasing the configuration, you will need to reload the device:
+
+   ```shell
+   R1# reload
+   Proceed with reload? [confirm]
+   ```
+
+   Confirm the reload, and the device will restart with factory default settings, effectively removing any previous configurations. 
+
+### Note
+Make sure to back up any necessary configuration files before performing these commands, as this process will erase all current configurations and cannot be undone.
+
+# Network Troubleshooting Methodology and Techniques
+
+## Network Troubleshooting Methodology and Techniques
+
+A crucial skill for any Network Engineer is effective troubleshooting. Network issues can arise unexpectedly, often without a clear indication of their cause. Given that network problems are inevitable, it’s essential to be equipped with various troubleshooting tools and techniques to address these issues promptly.
+
+### The Cisco Troubleshooting Methodology
+
+Cisco has developed a structured troubleshooting model designed to efficiently resolve network issues. A key component of effective troubleshooting is the ability to break down the resolution process into a systematic approach. Cisco's methodology consists of eight methodical steps:
+
+1. **Define the Problem:** Clearly identify what the issue is.
+2. **Gather Detailed Information:** Collect data regarding the symptoms and the network environment.
+3. **Consider Probable Causes:** Analyze potential reasons for the failure.
+4. **Devise a Plan:** Create a strategy for addressing the identified problem.
+5. **Implement the Plan:** Execute the proposed solution.
+6. **Observe the Results:** Monitor the outcomes of the implementation.
+7. **Repeat if Necessary:** If the issue persists, revisit earlier steps to refine the approach.
+8. **Document Changes:** Record the modifications made to facilitate future troubleshooting.
+
+### OSI Model Approach
+
+Another effective method for troubleshooting network problems is referencing the OSI Model. Depending on the situation, different approaches can be applied:
+
+#### Top-Down Approach
+
+This technique involves analyzing the problem starting from the Application layer (Layer 7) and working down through the OSI model. This method is particularly useful when you suspect that the issue is related to higher layers, such as after new software installations or security updates.
+
+![image](https://github.com/user-attachments/assets/32b65fc7-b9a8-4c0f-a20a-ea866230cfd8)
+
+
+#### Bottom-Up Approach
+
+In contrast, the bottom-up approach begins at the Physical layer (Layer 1) and progresses upward. This method is particularly effective for diagnosing widespread network issues that affect multiple users. By addressing hardware-level problems first, network administrators can isolate potential causes before examining higher layers. However, this approach may be time-consuming in larger networks.
+
+![image](https://github.com/user-attachments/assets/814d2d47-e535-4e07-929d-a766a685d477)
+
+
+#### Divide and Conquer Approach
+
+This approach balances the previous two methods. When the cause of a network outage is unclear, starting in the middle of the OSI stack, typically at the Transport layer (Layer 4), can be effective. Conducting ping and traceroute tests helps to isolate the issue. This method is popular because it quickly eliminates potential root causes, guiding you toward the actual problem.
+
+![image](https://github.com/user-attachments/assets/d98a71a3-9b25-471a-9760-dfdd35fbeeed)
+
+
+### Additional Troubleshooting Methods
+
+Here are some other effective techniques that can aid in isolating network issues and implementing solutions:
+
+#### Compare Configurations
+
+Many network performance problems stem from human error. A good starting point for troubleshooting is to check for any recent configuration changes. Implementing an Authentication, Authorization, and Accounting (AAA) mechanism can help log these changes, making it easier to identify what might have gone wrong.
+
+#### Trace the Path
+
+Sending a ping to a destination device is a common troubleshooting method. Additionally, the traceroute command provides valuable insights by showing the path the packet takes and where it might be stopping. This information can be critical in pinpointing the location of the problem.
+
+#### Swap-Out Components
+
+Hardware failures are a frequent cause of network outages, ranging from damaged Ethernet cables to complete equipment failures. When troubleshooting, replacing suspected faulty hardware can quickly identify issues. Monitoring the network’s performance after a swap can reveal whether the change resolved the problem.
+
+### Connectivity Troubleshooting Tools
+
+Several tools can assist in analyzing network connection issues and performance problems. Understanding these tools is vital for effective troubleshooting:
+
+- **ARP (Address Resolution Protocol):** This protocol maps an IP address to a MAC address within a local area network, facilitating device communication.
+  
+- **Ping:** A tool used to test the reachability of a destination host by sending ICMP packets and measuring round-trip times, indicating network latency.
+  
+- **Traceroute:** A diagnostic command that reveals the path taken by packets across the network, helping to identify where they may be getting lost if pings fail.
+  
+- **Route:** This command allows for manual updates to the routing table and is useful for diagnosing static routing issues.
+  
+- **Telnet:** A protocol that provides a command-line interface for remote communication with devices or servers, often used for initial setup or remote management.
+
+By utilizing these methodologies and tools, network engineers can systematically address issues, ensuring network stability and performance.
+
+# ICMP (Internet Control Message Protocol)
+
+## Understanding ICMP (Internet Control Message Protocol)
+
+ICMP, or Internet Control Message Protocol, is a network layer protocol crucial for reporting errors and conveying information about IP packet processing. It allows network devices to communicate error messages and operational information, such as notifying when a requested service is unavailable or when a host is unreachable.
+
+### Role of ICMP in Network Tools
+
+ICMP plays a vital role in network diagnostics and is commonly employed by tools like **ping** and **traceroute**. These tools utilize ICMP to assess network connectivity and performance. Let’s explore how the ping utility operates with ICMP:
+
+### Example: Using Ping to Test Reachability
+
+Consider a scenario where **Host A** wants to verify connectivity to **Server** over the network. Here’s how the ping utility works:
+
+![image](https://github.com/user-attachments/assets/e8edf4a8-7369-4a8a-a3e4-95d5d526735b)
+
+
+1. **Initiate the Ping:** Host A executes the ping command, which sends ICMP **Echo Request** packets to Server.
+   
+2. **Await a Response:** If Server is reachable, it will reply with ICMP **Echo Reply** packets.
+
+3. **Evaluate the Outcome:** If Host A does not receive any response from Server, this indicates a potential problem in the network.
+
+**Note:** ICMP messages are encapsulated within IP datagrams, meaning they do not rely on higher-level protocols like TCP or UDP for transmission.
+
+### ICMP Destination Unreachable Message
+
+Another significant type of ICMP message is the **Destination Unreachable** message. This message informs the sender when a packet cannot reach its destination. For example:
+
+- **Scenario:** Host A sends a packet to **Host B**, but Host B is down.
+
+![image](https://github.com/user-attachments/assets/74d739d5-89e1-476a-8916-36fd1e3da3f9)
+
+
+- **Router Response:** The router along the path detects the issue and sends an ICMP **Destination Host Unreachable** message back to Host A.
+
+### Example Output of a Failed Ping
+
+Here’s an illustration of what a ping command might return when the destination is unreachable:
+
+```bash
+C:\>ping 192.168.8.11
+
+Pinging 192.168.8.11 with 32 bytes of data:
+Request timed out.
+Request timed out.
+Request timed out.
+Request timed out.
+
+Ping statistics for 192.168.8.11:
+    Packets: Sent = 4, Received = 0, Lost = 4 (100% loss)
+```
+
+In this output, Host A attempts to ping the IP address **192.168.8.11**, but all requests time out, indicating that the host is unreachable. This results in a packet loss of 100%, confirming that Host B is not responding.
+
+### Conclusion
+
+ICMP is an essential protocol in network communication, providing critical information that helps diagnose connectivity issues. By utilizing tools like ping, network administrators can effectively assess the health of network connections and quickly identify problems that may arise.
+
+# Ping Command Explained
+## Understanding Ping as a Network Troubleshooting Tool
+
+**Ping** (Packet Internet Groper) is one of the most widely used tools for troubleshooting network connectivity issues. This utility is available on nearly all operating systems and operates by sending ICMP (Internet Control Message Protocol) messages to determine the status of network connections.
+
+## How Ping Works
+
+When invoked using the ping command, the tool sends an **ICMP Echo Request** message to a specified IP address. If the destination computer is reachable, it responds with an **ICMP Echo Reply** message. This process allows users to verify whether a device on the network can be accessed.
+
+## Network Performance Metrics
+
+In addition to confirming reachability, the ping command typically provides useful information regarding network performance. Key metrics include:
+
+* **Round-Trip Time (RTT)**: The total time take for a packet to travel from the source to the destination and back again.
+* **Packet Loss**: The percentage of packets sent that did not receive a response.
+
+## Output of a Ping Command
+
+Here's an example of the output from the ping command on a Windows PC when pinging the IP address **10.10.100.1**:
+
+C:\>ping 10.10.100.1
+
+Pinging 10.10.100.1 with 32 bytes of data:
+Reply from 10.10.100.1: bytes=32 time<1ms TTL=64
+Reply from 10.10.100.1: bytes=32 time<1ms TTL=64
+Reply from 10.10.100.1: bytes=32 time<1ms TTL=64
+Reply from 10.10.100.1: bytes=32 time<1ms TTL=64
+
+Ping statistics for 10.10.100.1:
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 0ms, Average = 0ms
+
+## Analyzing the Output
+
+In this example, the command sends four ICMP request packets to the IP address **10.10.100.1**. The output shows that the host is reachable, as it has replied with four ICMP reply packets. The response time is noted as **time<1ms**, indicating a quick reply that suggests the network is functioning smoothly and is not congested.
+
+All in all, ping is an invaluable tool for network administrators and users alike, allowing us to quickly assess network connectivity and performance. By interpreting the results from the ping command, we can effectively identify potential issues and ensure that networks remain operational.
+
+## Extended Ping Command
+
+## Understanding the Extended Ping Command in Cisco IOS
+
+The **ping** command is a fundamental tool for testing the accessibility of devices within a TCP/IP network. Cisco IOS enhances this functionality with the **extended ping command**, allowing for more advanced checks of host reachability and network connectivity. This command offers greater flexibility, enabling users to specify various parameters such as the source IP address, packet size, and timeout settings.
+
+### Invoking the Extended Ping Command
+
+To access the extended ping command, enter privileged EXEC mode and simply type `ping`, then press **Enter**. You can customize the following parameters:
+
+1. **Protocol [ip]:** Specify the protocol (e.g., appletalk, clns, ip, etc.). The default is **ip**.
+2. **Target IP address:** Enter the IP address or hostname of the device you wish to ping.
+3. **Repeat count:** Set the number of ping packets to send (default is 5).
+4. **Datagram size:** Specify the size of the ping packet in bytes (default is 100 bytes).
+5. **Timeout in seconds:** Define the timeout interval for receiving replies (default is 2 seconds).
+6. **Extended commands:** Choose whether to see additional commands (default is **no**).
+7. **Source address or interface:** Enter the source IP address or the interface of the router to use for the ping packets.
+8. **Type of service:** Specify the Type of Service (ToS) for quality selection (default is 0).
+9. **Set DF bit in IP header?**: Indicate whether to set the Don’t Fragment (DF) bit (default is **no**).
+10. **Validate reply data?**: Choose whether to validate the data received in replies (default is **no**).
+11. **Data pattern:** Define a data pattern for troubleshooting (default is **[0xABCD]**).
+12. **Loose, Strict, Record, Timestamp, Verbose:** Set IP header options.
+13. **Sweep range of sizes:** Specify the sizes of echo packets to test (default is **no**).
+
+### Example of Using Extended Ping
+
+The extended ping command is especially useful for changing the source IP address of the ping packets. Consider the following scenario:
+
+![image](https://github.com/user-attachments/assets/a276d4ed-deda-412f-826b-6e2285b45fb1)
+
+
+By default, Cisco routers use the outgoing interface's IP address as the source for the ping packets. For instance, if R2 has an IP address of **10.0.0.1** on the Fa0/1 interface, pinging R1 at **10.0.0.2** would look like this:
+
+```plaintext
+R2#ping 10.0.0.2
+
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.0.0.2, timeout is 2 seconds:
+!!!!!  
+Success rate is 100 percent (5/5), round-trip min/avg/max = 0/0/1 ms
+```
+
+The output shows successful ICMP replies, indicating R1 is reachable.
+
+### Changing the Source IP Address
+
+Now, let's say you want to test connectivity to R1 from a different source IP address, specifically **192.168.5.1** on the R2 Fa0/0 interface. To do this using the extended ping command, follow the prompts after typing `ping`:
+
+```plaintext
+R2#ping
+Protocol [ip]:
+Target IP address: 10.0.0.2
+Repeat count [5]:
+Datagram size [100]:
+Timeout in seconds [2]:
+Extended commands [n]: yes
+Source address or interface: 192.168.5.1
+Type of service [0]:
+Set DF bit in IP header? [no]:
+Validate reply data? [no]:
+Data pattern [0xABCD]:
+Loose, Strict, Record, Timestamp, Verbose[none]:
+Sweep range of sizes [n]:
+Type escape sequence to abort.
+```
+
+After confirming these settings, you will see:
+
+```plaintext
+Sending 5, 100-byte ICMP Echos to 10.0.0.2, timeout is 2 seconds:
+Packet sent with a source address of 192.168.5.1
+.....
+Success rate is 0 percent (0/5)
+```
+
+### Analyzing the Output
+
+In this output, no echo replies were received after changing the source IP address. This indicates that R1 does not have a route to the **192.168.5.0/24** network, suggesting potential routing issues.
+
+### Conclusion
+
+The extended ping command in Cisco IOS is a powerful tool for network diagnostics. By customizing parameters such as the source IP address, network administrators can gain deeper insights into connectivity issues and routing configurations, helping to quickly identify and resolve network problems.
+
+# Traceroute Explained
+
+## Understanding Traceroute
+
+**Traceroute** is a command-line tool used to identify the path that packets take to reach a target destination. This tool employs ICMP messages, but unlike **ping**, it reveals every router encountered along the packet's journey. Traceroute is invaluable for troubleshooting network issues, as it helps pinpoint the specific router that may be causing connectivity problems.
+
+### How Traceroute Works
+
+Traceroute operates by sending a series of ICMP Echo Request packets to the specified destination. The process involves the following steps:
+
+1. **TTL (Time to Live) Setting:** The initial set of packets is sent with the TTL value set to **1**. When the packet reaches the first router, the router decrements the TTL. If the TTL reaches **0**, the router discards the packet and sends back an **ICMP Time Exceeded** message to the originating host.
+   
+2. **Incrementing TTL:** The originating host then sends another packet, this time with the TTL set to **2**. This process continues, with the TTL incrementing by **1** for each subsequent packet, until the destination host is reached.
+
+3. **ICMP Echo Reply:** Once the packets finally reach the destination, the host replies with an **ICMP Echo Reply** message. By analyzing the received ICMP messages, the originating host can identify all the routers that the packets traversed.
+
+### Important Note
+
+The **traceroute** command has different names and functionalities depending on the operating system:
+
+- On **Windows**, it is referred to as **tracert**.
+- On **Unix-based systems** and **Cisco IOS**, it is invoked using the **traceroute** command.
+
+### Example of Using Tracert in Windows
+
+Here's an example of how to use the `tracert` command in Windows:
+
+```plaintext
+C:\> tracert 8.8.8.8
+```
+
+![image](https://github.com/user-attachments/assets/cabeead1-0439-4e31-8f22-b42ed29ee4bd)
+
+
+In the output, you will see the IP addresses of all routers in the path to the target destination, along with the time taken for each hop.
+
+### Traceroute on Unix-Like Operating Systems
+
+The **traceroute** command in Unix-like systems functions slightly differently from the Windows version. It typically uses **UDP packets** sent to high-numbered destination ports (ranging from **33434 to 33534**), which are unlikely to be occupied by any applications on the target host. Just like the Windows version, it utilizes the TTL mechanism to discover the IP addresses of intermediary routers. 
+
+When the destination host is reached, it replies with an **ICMP Port Unreachable** message, signaling that the packets have successfully arrived.
+
+### Conclusion
+
+Traceroute is a powerful diagnostic tool that enables network engineers and administrators to map the path taken by packets across a network. By identifying each router along the way, traceroute helps pinpoint where issues may arise, facilitating more efficient troubleshooting and network management.
+
+## The traceroute Command
+
+## Using the Traceroute Command on Cisco Devices
+
+The **traceroute** command on Cisco devices is a valuable tool for identifying the path that packets take to reach their target destination. By mapping out all the routers involved from the source host to the destination host, this command can be instrumental in troubleshooting network problems. It helps pinpoint which router along the path to an unreachable target may be the root cause of connectivity issues.
+
+### Example Network Scenario
+
+Consider the following network setup with four routers:
+
+![image](https://github.com/user-attachments/assets/1f1dec77-74e0-4996-9279-c390e3461d98)
+
+
+![traceroute command example network](#)
+
+In this configuration, the network operates smoothly. Now, let’s see what happens when we issue the traceroute command on **R1** targeting the **Gi0/0** interface of **R4** (IP address **172.16.0.2**):
+
+```plaintext
+R1# traceroute 172.16.0.2
+Type escape sequence to abort.
+Tracing the route to 172.16.0.2
+1 10.0.0.1 0 msec 0 msec 0 msec
+2 192.168.5.2 0 msec 0 msec 0 msec
+3 172.16.0.2 0 msec 0 msec 0 msec
+```
+
+From the output above, you can see that the **traceroute** command lists the IP addresses of all routers along the path to the destination.
+
+### Scenario: Router R3 Goes Down
+
+Now, let’s assume that **R3** goes down. When we execute the traceroute command again, the output looks like this:
+
+```plaintext
+R1# traceroute 172.16.0.2
+Type escape sequence to abort.
+Tracing the route to 172.16.0.2
+1 10.0.0.1 0 msec 0 msec 0 msec
+2 10.0.0.1 !H * !H
+3 * *
+```
+
+In this output, there is no response from **R3** (192.168.5.2). The `!H` indicates that the host is unreachable. This information suggests a problem with **R3**, prompting further investigation.
+
+### Interpretation of Traceroute Output
+
+The traceroute command output can include various indicators that help interpret the results:
+
+- **Number of milliseconds**: Indicates the round-trip time for each hop in milliseconds.
+- **\***: Indicates that the probe has timed out, and no response was received.
+- **A**: Denotes administratively prohibited (for instance, due to an access list).
+- **Q**: Indicates source quench, suggesting that the destination is too busy to respond.
+- **I**: Signifies that the user interrupted the test.
+- **U**: Indicates that the port is unreachable.
+- **N**: Signifies that the network is unreachable.
+- **P**: Denotes that the protocol is unreachable.
+- **T**: Indicates a timeout.
+- **?**: Represents an unknown packet type.
+
+### Conclusion
+
+The **traceroute** command is a powerful tool for network troubleshooting, providing visibility into the path packets take and helping identify where connectivity issues may arise. By understanding the output and the indicators, network engineers can efficiently diagnose and resolve network problems.
+
+# show processes Command
+
+## Analyzing High CPU Usage on Cisco Devices
+
+When a Cisco device experiences high CPU usage, the **`show processes`** command is a useful tool to diagnose the issue. This command provides a comprehensive list of active processes, including details such as their process ID (PID), priority, CPU time utilized, invocation count, and more.
+
+### Example Output
+
+Here is a sample output from the **`show processes`** command on a Cisco router:
+
+```plaintext
+R1# show processes
+CPU utilization for five seconds: 0%/0%; one minute: 0%; five minutes: 0%
+PID QTy PC Runtime (ms) Invoked uSecs Stacks TTY Process
+1  Csp 602F3AF0 0 1627 0 2600/3000 0 Load Meter
+2  Lwe 60C5BE00 4 136 29 5572/6000 0 CEF Scanner
+3  Lst 602D90F8 1676 837 2002 5740/6000 0 Check heaps
+4  Cwe 602D08F8 0 1 0 5568/6000 0 Chunk Manager
+5  Cwe 602DF0E8 0 1 0 5592/6000 0 Pool Manager
+6  Mst 60251E38 0 2 0 5560/6000 0 Timers
+7  Mwe 600D4940 0 2 0 5568/6000 0 Serial Backgrou
+8  Mwe 6034B718 0 1 0 2584/3000 0 OIR Handler
+9  Mwe 603FA3C8 0 1 0 5612/6000 0 IPC Zone Manage
+10 Mwe 603FA1A0 0 8124 0 5488/6000 0 IPC Periodic Ti
+11 Mwe 603FA220 0 9 0 4884/6000 0 IPC Seat Manage
+12 Lwe 60406818 124 2003 61 5300/6000 0 ARP Input
+13 Mwe 60581638 0 1 0 5760/6000 0 HC Counter Time
+```
+
+### Output Explanation
+
+The output provides various metrics that can help identify processes that may be contributing to high CPU utilization:
+
+- **CPU Utilization**: 
+  - The first line indicates CPU usage for the last 5 seconds, 1 minute, and 5 minutes. This is critical for assessing the immediate and ongoing load on the CPU.
+
+- **PID**: 
+  - Each process is identified by its Process ID.
+
+- **Q (Queue Priority)**: 
+  - Indicates the priority of the process, where possible values include:
+    - **C** (Critical)
+    - **H** (High)
+    - **M** (Medium)
+    - **L** (Low)
+
+- **Ty (Type)**: 
+  - Describes the scheduler status of the process. Possible values include:
+    - **\*** (Currently running)
+    - **E** (Waiting for an event)
+    - **S** (Ready to run, relinquished processor)
+    - **rd** (Ready to run, wakeup conditions occurred)
+    - **we** (Waiting for an event)
+    - **sa** (Sleeping until an absolute time)
+    - **si** (Sleeping for a time interval)
+    - **sp** (Sleeping for a time interval, alternate call)
+    - **st** (Sleeping until a timer expires)
+    - **hg** (Hung; the process will never execute again)
+    - **xx** (Dead; the process has terminated but has not yet been deleted)
+
+- **PC (Program Counter)**: 
+  - Displays the current program counter for the process.
+
+- **Runtime**: 
+  - Indicates the total CPU time the process has consumed in milliseconds.
+
+- **Invoked**: 
+  - Shows how many times the process has been invoked.
+
+- **uSecs**: 
+  - Displays the average CPU time for each invocation of the process in microseconds.
+
+- **Stacks**: 
+  - Represents the low watermark or total stack space available, shown in bytes.
+
+- **TTY**: 
+  - Identifies the terminal controlling the process.
+
+- **Process**: 
+  - Names the process, providing context for its function within the device.
+
+### Identifying the Cause of High CPU Usage
+
+To diagnose high CPU usage, look for processes with:
+
+- A high **Runtime** value that is frequently invoked.
+- A **Q** value indicating a critical or high-priority status.
+- Status indicators that show processes are hung or consuming resources excessively (e.g., many invocations without corresponding output).
+
+By investigating the processes listed in the output, network administrators can pinpoint the source of high CPU utilization and take corrective action, such as adjusting configurations, troubleshooting specific processes, or investigating potential hardware issues.
+
+# What is IP Routing?
+
+## Understanding IP Routing
+
+### What is IP Routing?
+
+IP routing is the process of transferring data packets from one host on a network to another host on a different network. This essential function is typically performed by routers, which analyze the destination IP address of each packet, determine the next-hop address, and forward the packet accordingly. Routers maintain routing tables to assist in making these decisions, ensuring that packets take the most efficient path to their destination.
+
+### Example of IP Routing
+
+Consider the following scenario:
+
+![image](https://github.com/user-attachments/assets/8dc87f55-4bad-4983-a2fd-7d666fceb53d)
+
+
+- **Host A** wants to communicate with **Host B**, which resides on a different network.
+- Host A is configured to send all packets destined for remote networks to **Router R1**.
+- Upon receiving the packets, Router R1 examines the destination IP address and forwards the packet to the appropriate outgoing interface associated with the destination network.
+
+### Default Gateway
+
+A **default gateway** serves as a router that hosts use to send packets to remote networks. It is used when a host does not have a specific route entry for a destination network. In such cases, hosts can be configured to send all packets destined for unknown networks to the default gateway, which then knows how to reach the appropriate network.
+
+#### Example of a Default Gateway
+
+![image](https://github.com/user-attachments/assets/d9df53f3-b787-4b45-b597-5dbcbb65ec70)
+
+
+1. **Host A** has the IP address of **Router R1** configured as its default gateway.
+2. When Host A attempts to communicate with **Host B** on a different network, it checks its routing table for an entry for Host B's network.
+3. If no entry exists, Host A sends the packet to Router R1.
+4. Router R1 receives the packets and forwards them to Host B.
+
+### Routing Table
+
+Each router maintains a **routing table** stored in RAM, which is essential for determining the path to a destination network. A typical routing table contains the following entries:
+
+- **Network Destination and Subnet Mask**: Specifies the range of IP addresses for a network.
+- **Remote Router**: The IP address of the next router to reach that network.
+- **Outgoing Interface**: The interface through which the packet should exit to reach the destination network.
+
+#### Methods for Populating a Routing Table
+
+There are three primary methods for populating a routing table:
+
+1. **Directly Connected Subnets**: Automatically included for interfaces that are actively connected to networks.
+2. **Static Routing**: Manually configured routes that specify how packets should be directed.
+3. **Dynamic Routing**: Routes learned through routing protocols that enable routers to share information about network topology changes.
+
+### Example of Routing Process
+
+In a scenario where Host A wishes to communicate with Host B but both are on different networks:
+
+![image](https://github.com/user-attachments/assets/f87ee9bd-f054-434b-aa70-079bc0388211)
+
+
+1. Host A sends packets to the router (configured as the default gateway).
+2. The router checks its routing table for an entry corresponding to the destination address.
+3. If a valid entry exists, the router forwards the packet out of the appropriate interface.
+4. If no entry is found, the router discards the packet.
+
+### Viewing the Routing Table
+
+To display the routing table, the **`show ip route`** command can be used in privileged EXEC mode on a Cisco router. Here’s an example output:
+
+```plaintext
+Router# show ip route
+Codes: C - connected, S - static, I - IGRP, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, E - EGP
+       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area
+       * - candidate default, U - per-user static route, o - ODR
+       P - periodic downloaded static route
+
+Gateway of last resort is not set
+
+     10.0.0.0/24 is subnetted, 1 subnets
+C       10.0.0.0 is directly connected, FastEthernet0/1
+C    192.168.0.0/24 is directly connected, FastEthernet0/0
+```
+
+### Interpretation of the Routing Table
+
+- The output shows that the router has two directly connected routes: 
+  - **10.0.0.0/24** connected via **FastEthernet0/1**.
+  - **192.168.0.0/24** connected via **FastEthernet0/0**.
+
+- The **C** character indicates a connected route. 
+
+When Host A sends packets to Host B, the router checks its routing table, finds the appropriate entry for the 10.0.0.0/24 network, and routes the packets to Host B accordingly. 
+
+Understanding IP routing, default gateways, and routing tables is essential for effective network communication and troubleshooting in IP networks.
+
+# Local Routes and How They Appear in the Routing Table
+
+### Understanding Connected and Local Routes in IP Routing
+
+In IP routing, connected and local routes are fundamental concepts that help routers manage traffic effectively. Below, we delve deeper into each type of route and how they function within a routing table.
+
+### Connected Routes
+
+Connected routes are automatically added to a router's routing table for each subnet connected to its interfaces. This happens under two conditions:
+
+1. **Interface Status**: The interface must be operational, meaning it has a line status of "up" and a protocol status of "up" as shown in the output of the `show interfaces` command.
+2. **IP Address Assignment**: An IP address must be assigned to the interface using the `ip address` command in interface configuration mode.
+
+When these conditions are met, the router calculates the subnet ID based on the interface's IP address and subnet mask, allowing it to route packets to that subnet.
+
+### Local Routes
+
+Local routes, introduced in Cisco IOS 15, are specific to the individual IP addresses configured on the router interfaces. Each local route is represented with a /32 prefix length, indicating it is meant for a single IP address. This allows routers to efficiently forward packets sent to themselves.
+
+### Routing Table Structure
+
+A routing table is essentially a list of routes that includes details about the destination subnet and mask, the corresponding outgoing interface, and the next-hop router's IP address. 
+
+### Example Scenario with Connected and Local Routes
+
+Let's consider a network setup involving three routers: **R1**, **R2**, and **R3**, connected through serial interfaces. Each router has users connected to its Gigabit Ethernet ports.
+
+![image](https://github.com/user-attachments/assets/d6da0c73-242e-4812-86f9-bf6ebb4cf6e6)
+
+
+#### Configuration Example
+
+Here's an excerpt from the configuration of **Router R1** using the `show running-config` command:
+
+```plaintext
+! Excerpt from show running-config follows...
+!
+interface GigabitEthernet0/0
+ ip address 192.168.1.1 255.255.255.0
+!
+interface Serial0/0/0
+ ip address 192.168.4.1 255.255.255.0
+!
+interface GigabitEthernet0/1/0
+ ip address 192.168.5.1 255.255.255.0
+```
+
+#### Routing Table Example
+
+After configuring the interfaces, we can check the routing table of **R1** using the `show ip route` command:
+
+```plaintext
+R1# show ip route
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2, i - IS-IS
+       su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route, H - NHRP, l - LISP
+       a - application route, + - replicated route, % - next hop override
+       p - overrides from PfR
+
+Gateway of last resort is not set
+
+192.168.0.0/16 is variably subnetted, 6 subnets, 2 masks
+C         192.168.1.0/24 is directly connected, GigabitEthernet0/0
+L         192.168.1.1/32 is directly connected, GigabitEthernet0/0
+C         192.168.4.0/24 is directly connected, Serial0/0/0
+L         192.168.4.1/32 is directly connected, Serial0/0/0
+C         192.168.5.0/24 is directly connected, GigabitEthernet0/1/0
+L         192.168.5.1/32 is directly connected, GigabitEthernet0/1/0
+```
+
+### Analyzing the Routing Table Output
+
+- **Connected Routes**: The entries marked with **C** indicate that these subnets are directly connected to **R1**. For instance, `192.168.1.0/24` is connected via the **GigabitEthernet0/0** interface.
+
+- **Local Routes**: The entries marked with **L** indicate local routes. Each local route has a **/32** prefix, specifying a unique IP address assigned to an interface. For example, `192.168.1.1/32` is the local IP address for the **GigabitEthernet0/0** interface.
+
+### Summary
+
+In summary, connected routes represent the subnets directly attached to router interfaces, while local routes are specific to the router's IP addresses. Both types of routes play crucial roles in ensuring that packets are correctly routed and that the router can efficiently process traffic directed to itself. Understanding these concepts is essential for effective network design and troubleshooting in IP networks.

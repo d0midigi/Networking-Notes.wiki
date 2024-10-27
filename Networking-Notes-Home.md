@@ -1802,4 +1802,661 @@ What happens if the DNS server doesn't have the record for a specific hostname? 
 ### NOTE
 - A **hostname** refers to a network label used to access a specific address, while a **domain name** indicates the website the user is trying to reach.
 
-![image](https://github.com/user-attachments/assets/1dce168a-d6c1-4403-b0eb-dcf96fa94286)
+# Mapping Hostnames to IP Addresses
+
+### Static Hostname-to-Address Mappings on Cisco Devices
+
+In environments without a **DNS server**, it is possible to define **static hostname-to-address mappings** on a Cisco device for name resolution. This allows devices to resolve hostnames to IP addresses without relying on external name resolution services.
+
+To create these mappings, use the global configuration command: 
+
+```plaintext
+ip host HOSTNAME IP_ADDRESS
+```
+
+For example:
+
+```plaintext
+Floor1(config)#ip host HQ_SERVER 192.168.0.100
+```
+
+In this command, we have defined the IP address **192.168.0.100** for the hostname **HQ_SERVER**.
+
+---
+
+### Viewing Hostname-to-Address Mappings
+
+To display the hostname-to-address mappings on the device, use the following command:
+
+```plaintext
+Floor1#show hosts
+```
+
+This command produces output similar to the following:
+
+```plaintext
+Default Domain is not set
+Name/address lookup uses domain service
+Name servers are 255.255.255.255
+
+Codes: UN - unknown, EX - expired, OK - OK, ?? - revalidate
+temp - temporary, perm - permanent
+NA - Not Applicable None - Not defined
+
+Host         Port  Flags    Age Type    Address(es)
+HQ_SERVER    None (perm, OK) 0  IP      192.168.0.100
+```
+
+**Image Placeholder**: *Insert image of the command output showing the hostname-to-address mappings here.*
+
+---
+
+### Verifying Name Resolution
+
+To verify that the hostname is being resolved correctly, you can ping the server using its hostname:
+
+```plaintext
+Floor1#ping HQ_SERVER
+```
+
+You will see output like this:
+
+```plaintext
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 192.168.0.100, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 0/0/1 ms
+```
+
+The successful response from **HQ_SERVER** indicates that name resolution was successful.
+
+---
+
+### NOTE
+The drawback of this method of name resolution is that you must create static hostname-to-address mappings on each device to resolve hostnames. If possible, it is more efficient to use DNS instead.
+
+# Configuring a Cisco Device as a DNS Client
+
+### Configuring DNS on Cisco Devices
+
+DNS (Domain Name System) is an **application layer protocol** used to resolve hostnames to IP addresses. If you have a DNS server on your network, you can configure your Cisco device to use it for name resolution by following these steps:
+
+1. **(Optional)** If you’ve previously disabled DNS lookups on your device, re-enable it with the following command:
+
+   ```plaintext
+   ip domain-lookup
+   ```
+
+2. **Specify the IP address of the DNS server** using the command:
+
+   ```plaintext
+   ip name-server IP_ADDRESS
+   ```
+
+   You can specify up to six DNS servers.
+
+3. **(Optional)** Specify the domain name to append to the hostname you type in by using:
+
+   ```plaintext
+   ip domain-name DOMAIN_NAME
+   ```
+
+---
+
+### Example Configuration
+
+Here’s an example configuration:
+
+```plaintext
+Floor1(config)#ip name-server 192.168.0.100
+```
+
+In this example, the IP address of the DNS server is set to **192.168.0.100**.
+
+---
+
+### Verifying Name Resolution
+
+Let’s say that the DNS server contains a record for a server called **fileshare**. You can try to ping that host using its hostname to verify that the name resolution process is working:
+
+```plaintext
+Floor1#ping fileshare
+```
+
+You will see output similar to the following:
+
+```plaintext
+Translating "fileshare"...domain server (192.168.0.100)
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 192.168.0.110, timeout is 2 seconds:
+.!!!!
+Success rate is 80 percent (4/5), round-trip min/avg/max = 0/0/1 ms
+```
+
+From the output, you can see that the hostname **fileshare** was successfully translated to the IP address **192.168.0.110**. This confirms that the DNS configuration is functioning correctly.
+
+# How to Configure a Cisco Router as a DNS Server?
+
+### Domain Name System (DNS)
+
+The Domain Name System (DNS) is often referred to as the **phonebook of the Internet**. It enables the resolution of domain names into IP addresses, allowing users to access websites using easy-to-remember names. For instance, **Google Public DNS** (8.8.8.8 and 8.8.4.4) is a popular free DNS service that can replace the default DNS server addresses provided by your ISP.
+
+---
+
+### Configuring Cisco Routers as DNS Servers
+
+A Cisco router can function as both a **Domain Name System cache name server** (DNS resolver) and as an **authoritative name server** for local hosts. The cache name server stores DNS queries, enabling it to respond quickly to requests without needing to query authoritative servers for each transaction.
+
+![image](https://github.com/user-attachments/assets/1d2a9309-f27b-48b5-83be-5c4f5048979c)
+
+
+#### 1. Configure IP Addresses on Each Device
+
+Using the sample network topology, we can assign IP addresses to each device as follows:
+
+- **Cisco Router (DNS)**: 172.16.0.1/24
+
+```plaintext
+DNS(config)#interface GigabitEthernet0/0
+DNS(config-if)#ip address 172.16.0.1 255.255.255.0
+```
+
+- **Server (dnstest.lab)**: 172.16.0.2/24
+
+```plaintext
+#ifconfig
+eth0      Link encap:Ethernet  HWaddr 00:50:00:00:06:00
+          inet addr:172.16.0.2  Bcast:172.16.0.255  Mask:255.255.255.0
+```
+
+- **PC1**: IP address 172.16.0.3, Mask /24, Gateway 172.16.0.1, Primary DNS Server – 172.16.0.1 (leave secondary DNS blank).
+
+---
+
+### 2. Enable DNS Service on the Cisco Router
+
+Enable the DNS service in global configuration mode on your Cisco router:
+
+```plaintext
+DNS(config)#ip dns server
+```
+
+---
+
+### 3. Configure the DNS Server with Hostnames
+
+Set up the DNS server with the hostname of your local hosts. In this example, when any PC wants to ping the **dnstest.lab** server, the router will resolve its domain name to the appropriate IP address.
+
+```plaintext
+DNS(config)#ip host dnstest.lab 172.16.0.2
+```
+
+---
+
+### Domain Name System Server Verification
+
+To verify the configuration, you can ping the domain name from the Cisco router:
+
+```plaintext
+DNS#ping dnstest.lab
+```
+
+The output should look like this:
+
+```plaintext
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 172.16.0.2, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 2/3/4 ms
+```
+
+You can also ping the domain name from **PC1**:
+
+```plaintext
+C:\Users\PC1>ping dnstest.lab
+```
+
+Expected output:
+
+```plaintext
+Pinging dnstest.lab [172.16.0.2] with 32 bytes of data:
+Reply from 172.16.0.2: bytes=32 time=9ms TTL=64
+Reply from 172.16.0.2: bytes=32 time=2ms TTL=64
+Reply from 172.16.0.2: bytes=32 time=2ms TTL=64
+Reply from 172.16.0.2: bytes=32 time=3ms TTL=64
+
+Ping statistics for 172.16.0.2:
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 2, Maximum = 9ms, Average = 4ms
+```
+
+Additionally, you can access a web page from **PC1**.
+
+---
+
+### NOTE
+
+Switching DNS servers and finding the best DNS server in your area can enhance your Internet speed and provide additional features, such as privacy, parental controls, and high redundancy.
+
+# The no ip domain-lookup Command
+
+By default, when you enter a single word on a Cisco IOS device that is not recognized as a valid command, the device interprets it as a hostname. This hostname resolution process involves the device attempting to translate the word into an IP address using DNS (Domain Name System). If no DNS server is configured, the IOS device will attempt to resolve the hostname by querying a non-existent server, which can result in a frustrating wait time of approximately one minute before returning an error message.
+
+### Example Scenario
+
+Consider the following scenario:
+
+```plaintext
+R1#writte
+Translating "writte"...domain server (255.255.255.255)
+% Unknown command or computer name, or unable to find computer address
+```
+
+In this example, the user intended to type the command `write` but mistakenly typed `writte`. Since the device does not recognize `writte` as a valid command, it initiates the DNS resolution process. The device sends out a request to resolve the hostname "writte," targeting the address `255.255.255.255`, which is a broadcast address that usually does not respond. As a result, the user experiences a delay of about a minute before the router finally returns the error message indicating that it could not recognize the command.
+
+### Why This Happens
+
+This automatic DNS resolution behavior can be particularly annoying, especially in lab environments where frequent command entry occurs. It can disrupt the workflow, causing delays when a user accidentally mistypes a command. 
+
+### Disabling DNS Resolution
+
+If your IOS device does not require DNS resolution for hostnames (for instance, in a lab environment or when you don't have a DNS server configured), you can disable this feature using the following command:
+
+```plaintext
+R1(config)#no ip domain-lookup
+```
+
+By executing this command, the IOS device will cease the DNS translation process for unrecognized commands. 
+
+### After Disabling DNS Resolution
+
+Once the DNS resolution feature is disabled, if you mistype a command, the router will immediately return an error message without engaging in the time-consuming resolution process:
+
+```plaintext
+R1#writte
+Translating "writte"
+% Unknown command or computer name, or unable to find computer address
+
+R1#
+```
+
+In this case, you will see the prompt immediately after the error message, allowing you to continue working without unnecessary delays.
+
+### Summary
+
+Disabling the DNS lookup feature on a Cisco IOS device enhances the user experience by eliminating delays caused by unrecognized commands. This adjustment is particularly useful in environments where users frequently input commands and need immediate feedback. If you find that you rarely need to resolve hostnames through DNS, turning off this feature is a prudent step to streamline your command-line interactions.
+
+# ARP (Address Resolution Protocol) Explained
+
+### Address Resolution Protocol (ARP) Explained
+
+ARP (Address Resolution Protocol) is a crucial network protocol utilized for discovering the hardware (MAC) address of a device based on its IP address. It is predominantly used in local networks, such as Ethernet, where communication relies on physical addresses (MAC addresses) to ensure data packets are sent to the correct destination.
+
+### How ARP Works
+
+When a device wishes to communicate with another device on the same local network, it must first resolve the destination device's IP address to its corresponding MAC address. This process involves the following steps:
+
+1. **ARP Request:** 
+   - The sending device (Host A) generates an ARP request message. This message includes the IP address of the intended recipient (Host B) but does not contain the recipient’s MAC address, as it has yet to be determined. 
+   - The ARP request is broadcast to all devices on the local network segment. The Ethernet broadcast MAC address is `FF:FF:FF:FF:FF:FF`, and the IP broadcast address is `255.255.255.255`.
+
+2. **Broadcasting the ARP Request:**
+   - When the ARP request is sent, the switch that connects all devices on the network forwards the request out to all interfaces, except the one from which the request originated.
+   - Every device on the network segment receives the ARP request.
+
+3. **ARP Reply:**
+   - Only the device that recognizes the specified IP address (Host B) will respond. Host B sends back an ARP reply message containing its MAC address.
+   - This reply is sent directly to Host A, which now has the necessary MAC address to communicate with Host B.
+
+4. **Sending the Packet:**
+   - With the MAC address of Host B obtained, Host A can now encapsulate its data into packets and send them over the network directly to Host B.
+
+### ARP Process Example
+
+Let's visualize the ARP process with an example:
+
+![image](https://github.com/user-attachments/assets/047cb96b-b767-4486-ac1c-69b8e29709cf)
+
+
+- **Scenario:** Host A wants to communicate with Host B.
+- **Known Information:** Host A knows the IP address of Host B (e.g., 192.168.1.10) but lacks its MAC address.
+
+**Steps:**
+1. Host A sends an ARP request with the destination IP address set to 192.168.1.10 and the MAC address set to `FF:FF:FF:FF:FF:FF`.
+2. The switch forwards this request to all devices on the network segment.
+3. Host B, upon receiving the request, recognizes its IP address and responds with an ARP reply that includes its MAC address (e.g., `AA:BB:CC:DD:EE:FF`).
+4. Host A receives the ARP reply and now has the MAC address of Host B.
+
+### ARP Caching
+
+To optimize the ARP process and reduce network traffic, operating systems maintain an **ARP cache**. This cache stores recently resolved IP-to-MAC address mappings, so a device doesn’t have to send an ARP request for every packet it sends.
+
+- **Cache Duration:** Entries in the ARP cache typically remain valid for a few minutes before expiring.
+- **Viewing ARP Cache:** On Windows systems, users can view the current ARP entries by executing the command:
+
+![image](https://github.com/user-attachments/assets/0b108225-7fd2-4648-8a53-5827b51980a4)
+
+This command displays the list of IP addresses and their corresponding MAC addresses stored in the ARP cache.
+
+### Summary
+
+ARP is an essential protocol for enabling communication between devices in a local network by translating IP addresses into MAC addresses. Through its request and reply process, ARP facilitates effective and efficient data transmission, while ARP caching minimizes unnecessary network overhead. Understanding ARP is fundamental for network troubleshooting and management.
+
+## The ARP Table on a Cisco Router
+
+### Understanding ARP in Cisco Routers
+
+Just like regular hosts, Cisco routers must know the MAC addresses of devices in the same subnet to exchange frames effectively. This IP-to-MAC address mapping is maintained in the router's ARP (Address Resolution Protocol) table. Let’s delve into how this works, using a specific example to illustrate the process.
+
+### Example Network Setup
+
+In our example, we have a Cisco router (R1) connected to two different subnets: **10.0.0.0/24** and **172.16.0.0/16**. Before R1 can exchange frames with hosts in these subnets, it needs to resolve their MAC addresses. Below is the output of R1's ARP table:
+
+```
+R1#show ip arp
+Protocol  Address          Age (min)  Hardware Addr   Type   Interface
+Internet  10.0.0.1                -   0060.5C32.7E01  ARPA   GigabitEthernet0/0
+Internet  10.0.0.10               6   000C.85CA.AD73  ARPA   GigabitEthernet0/0
+Internet  172.16.0.1              -   0060.5C32.7E02  ARPA   GigabitEthernet0/1
+Internet  172.16.0.2              10  0001.63DB.1802  ARPA   GigabitEthernet0/1
+```
+![image](https://github.com/user-attachments/assets/b848fc6f-182e-4ac1-af10-b06c35099eec)
+
+
+### Analyzing the ARP Table
+
+The ARP table contains critical information that helps R1 manage communications with devices on its connected networks. Here’s a breakdown of the relevant fields in the ARP table:
+
+- **Protocol:** Indicates the type of protocol, which is almost always "Internet" for IP.
+- **Address:** Displays the IP address associated with the corresponding MAC address. For example, Host A has the IP address **10.0.0.10**.
+- **Age:** Shows how long ago the entry was last used. By default, if an entry is unused for 240 minutes, it will be removed from the ARP table. An entry age of **6** means it was last used 6 minutes ago. Each time the entry is accessed, the age resets to zero.
+- **Hardware Addr:** This field lists the MAC address of the host associated with the IP address. For Host A, the MAC address is **000C.85CA.AD73**.
+- **Type:** Specifies the hardware address type. For Ethernet connections, this value is always **ARPA**.
+- **Interface:** Indicates the interface on R1 through which the corresponding host is connected. For example, Host A is connected via **GigabitEthernet0/0**.
+
+### Steps for Communication Between R1 and Host A
+
+When R1 wants to send data to Host A, it follows these steps:
+
+1. **Check Routing Table:**
+   - R1 verifies that the subnet where Host A resides (**10.0.0.0/24**) is directly connected.
+
+2. **Check ARP Table:**
+   - R1 checks its ARP table for Host A's MAC address. If the MAC address is not found, R1 must send an ARP request.
+
+3. **Send ARP Request:**
+   - R1 broadcasts an ARP request to the MAC address **FF:FF:FF:FF:FF:FF** (the Ethernet broadcast address) to inquire about Host A’s MAC address.
+
+4. **Receive ARP Reply:**
+   - Host A receives the ARP request and responds with an ARP reply that includes its MAC address (**000C.85CA.AD73**). 
+   - Host A also updates its own ARP table with the MAC address of R1's GigabitEthernet0/0 interface.
+
+5. **Update ARP Table:**
+   - R1 receives the ARP reply and updates its ARP table with the newly learned MAC address of Host A.
+
+6. **Establish Communication:**
+   - With both R1 and Host A now aware of each other's MAC addresses, they can successfully communicate by exchanging frames over the local network.
+
+### Conclusion
+
+The ARP protocol is vital for enabling communication between devices on a local network. Cisco routers utilize their ARP tables to store and manage the IP-to-MAC address mappings necessary for frame exchange. By following the steps outlined above, R1 can effectively establish communication with any host within its connected subnets. Understanding this process is fundamental for network configuration and troubleshooting in environments that utilize Cisco devices.
+
+# IOS Basic Commands
+
+### Basic IOS Commands for Cisco Devices
+
+In this article, we’ll cover some essential IOS commands used to configure Cisco devices. These commands allow you to set up device parameters, manage interfaces, and secure access. 
+
+---
+
+### 1. Hostname Command
+
+The `hostname` command sets the name of the device. This command must be entered in global configuration mode, and it changes the prompt to reflect the new hostname.
+
+**Example:**
+```plaintext
+Router> 
+Router>enable
+Router#configure terminal
+Enter configuration commands, one per line. End with CNTL/Z.
+Router(config)#hostname R1
+R1(config)#
+```
+
+---
+
+### 2. No Shutdown Command
+
+By default, all interfaces on a Cisco router are turned off. To enable an interface, use the `no shutdown` command after entering the submode of the desired interface.
+
+**Example:**
+```plaintext
+R1(config)#interface GigabitEthernet 0/1
+R1(config-if)#no shutdown
+%LINK-5-CHANGED: Interface GigabitEthernet0/1, changed state to up
+R1(config-if)#
+```
+
+---
+
+### 3. IP Address Command
+
+The `ip address` command assigns an IP address to an interface. The syntax is `ip address IP_ADDRESS SUBNET_MASK`.
+
+**Example:**
+```plaintext
+R1(config-if)#ip address 10.0.0.1 255.0.0.0
+```
+
+To remove an incorrectly configured IP address, use the `no ip address` command.
+
+**Example:**
+```plaintext
+R1(config-if)#ip address 10.0.0.2 255.0.0.0
+R1(config-if)#no ip address
+R1(config-if)#
+```
+
+---
+
+### 4. Setting Up Passwords
+
+Cisco IOS devices include built-in authentication features. There are three primary ways to configure authentication:
+
+#### Console Access Password
+```plaintext
+R1(config)#line console 0
+R1(config-line)#password YOUR_PASSWORD
+R1(config-line)#login
+```
+
+#### Telnet Access Password
+```plaintext
+R1(config)#line vty 0 15
+R1(config-line)#password YOUR_PASSWORD
+R1(config-line)#login
+```
+
+#### Privileged EXEC Mode Password
+```plaintext
+R1(config)#enable password YOUR_PASSWORD
+R1(config)#enable secret YOUR_SECRET_PASSWORD
+```
+
+The `enable secret` command encrypts the password, while `enable password` does not.
+
+---
+
+### 5. Service Password-Encryption Command
+
+By default, passwords configured with the `enable password` command are stored in clear text. The `service password-encryption` command encrypts these passwords, although the encryption is not particularly secure.
+
+**Example:**
+```plaintext
+R1(config)#service password-encryption
+```
+
+---
+
+### 6. Configuring Banners
+
+Banners can display a message when users connect to the device. The Message Of The Day (MOTD) banner is commonly used.
+
+**Example:**
+```plaintext
+R1(config)#banner motd #Unauthorized access forbidden!#
+```
+
+---
+
+### 7. Show Version Command
+
+The `show version` command displays information about the device, including the IOS version, system uptime, memory statistics, and hardware interfaces.
+
+**Example:**
+```plaintext
+R1>show version
+Cisco IOS Software, C1900 Software (C1900-UNIVERSALK9-M), Version 15.1(4)M4, RELEASE SOFTWARE (fc2)
+...
+```
+
+---
+
+### 8. Show History Command
+
+The `show history` command displays the last ten commands entered in the current EXEC session.
+
+**Example:**
+```plaintext
+R1#show history
+show version
+show history
+enable
+...
+```
+
+To change the number of commands saved in the buffer, use:
+```plaintext
+R1#terminal history size NUMBER
+```
+
+You can also recall commands using the up arrow key.
+
+---
+
+### 9. Show Running-Configuration & Show Startup-Configuration Commands
+
+- The `show running-config` command displays the current configuration stored in RAM.
+
+**Example:**
+```plaintext
+R1#show running-config
+Building configuration...
+hostname R1
+...
+```
+
+- The `show startup-config` command shows the configuration stored in NVRAM, which is loaded on the next reboot.
+
+**Example:**
+```plaintext
+R1#show startup-config
+Using 610 bytes
+hostname Router
+...
+```
+
+---
+
+### Conclusion
+
+These basic IOS commands are essential for configuring and managing Cisco devices. Understanding how to use these commands will greatly enhance your ability to set up and maintain network devices effectively. Remember to always verify your configurations and check the output of your commands to ensure everything is set up correctly.
+
+# Configure an IP Address on a Switch
+
+### Configuring an IP Address on a Cisco Switch
+
+By default, Cisco switches forward Ethernet frames without requiring any configuration. This means you can connect devices and power on the switch for basic functionality. However, to manage the switch over the network or utilize protocols such as SNMP, an IP address must be configured. The IP address is typically assigned to VLAN 1, which acts as the switch's management interface.
+
+#### Steps to Configure an IP Address on VLAN 1
+
+1. **Enter VLAN 1 Configuration Mode**  
+   Use the following command to enter the configuration mode for VLAN 1:
+   ```plaintext
+   SW1(config)#interface vlan 1
+   ```
+
+2. **Assign an IP Address**  
+   Assign an IP address and subnet mask using the following command:
+   ```plaintext
+   SW1(config-if)#ip address 10.0.0.2 255.0.0.0
+   ```
+
+3. **Enable the VLAN 1 Interface**  
+   Activate the VLAN 1 interface by entering:
+   ```plaintext
+   SW1(config-if)#no shutdown
+   ```
+
+4. **(Optional) Configure Default Gateway**  
+   To ensure devices outside the local network can reach the switch, configure the default gateway:
+   ```plaintext
+   SW1(config)#ip default-gateway 10.0.0.1
+   ```
+
+5. **(Optional) Configure DNS Server**  
+   If needed, you can also set a DNS server for name resolution:
+   ```plaintext
+   SW1(config)#ip name-server 8.8.8.8
+   ```
+
+#### Example Configuration
+
+Here’s how the configuration would look in practice:
+
+```plaintext
+SW1(config)#interface vlan 1
+SW1(config-if)#ip address 10.0.0.2 255.0.0.0
+SW1(config-if)#no shutdown
+%LINK-5-CHANGED: Interface Vlan1, changed state to up
+%LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan1, changed state to up
+```
+
+![image](https://github.com/user-attachments/assets/7372b91a-880b-4830-8b6f-1af85b422b4e)
+
+
+#### Verifying the Configuration
+
+To verify the IP address set on the switch, use the following command:
+
+```plaintext
+SW1#show int vlan 1
+```
+
+**Output Example:**
+```plaintext
+Vlan1 is up, line protocol is up
+Hardware is CPU Interface, address is 0030.a3e8.6b3c (bia 0030.a3e8.6b3c)
+Internet address is 10.0.0.2/8
+```
+
+#### Testing Connectivity
+
+To ensure the host can communicate with the switch, you can perform a ping test from Host A:
+
+```plaintext
+C:\>ping 10.0.0.2
+
+Pinging 10.0.0.2 with 32 bytes of data:
+Reply from 10.0.0.2: bytes=32 time<1ms TTL=255
+Reply from 10.0.0.2: bytes=32 time<1ms TTL=255
+```
+
+This confirms that the host can successfully reach the switch using its IP address.
+
+---
+
+### Conclusion
+
+By following these steps, you can easily configure an IP address on a Cisco switch, enabling management capabilities and network communication. This setup is crucial for network administration and monitoring using various protocols.
